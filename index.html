@@ -1,392 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Block Trivia — Bedrock Edition</title>
-  <style>
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; font-family: 'Segoe UI', sans-serif; background: #121212; color: #f5f5f5; overflow-x: hidden; }
-    .app { min-height: 100vh; width: 100vw; display: flex; flex-direction: column; background: radial-gradient(circle, #1f1f1f 0%, #0e0e0e 100%); }
-    .top-bar { background: #181818; border-bottom: 4px solid #2e2e2e; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
-    .top-bar h1 { margin: 0; font-size: 24px; font-weight: 900; text-shadow: 2px 2px 0 #000; }
-    .top-bar h1 span { color: #55ff55; }
-    .badge { background: #143311; border: 2px solid #4ca638; color: #72ff59; font-size: 11px; font-weight: 800; padding: 3px 8px; text-transform: uppercase; }
-    .stage { flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px; width: 100%; }
-    .panel { background: #1d1d1d; border: 4px solid #383838; box-shadow: inset 3px 3px 0 #4f4f4f, inset -3px -3px 0 #0e0e0e, 0 20px 50px rgba(0,0,0,0.85); padding: 30px; width: 100%; max-width: 960px; }
-    .hero { font-size: 44px; font-weight: 900; margin: 0 0 8px; text-align: center; text-shadow: 0 4px 0 #000; }
-    .hero span { color: #55ff55; }
-    .sub { text-align: center; color: #aaa; font-size: 15px; margin-bottom: 24px; }
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
-    .stat-box { background: #141414; border: 3px solid #0b0b0b; box-shadow: inset 2px 2px 0 #080808, inset -2px -2px 0 #333; padding: 14px; text-align: center; }
-    .stat-box span { display: block; font-size: 11px; text-transform: uppercase; color: #888; margin-bottom: 4px; }
-    .stat-box strong { font-size: 26px; text-shadow: 2px 2px 0 #000; }
-    canvas.tex { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
-    .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; margin-bottom: 26px; }
-    .leg-item { background: #151515; border: 2px solid #2e2e2e; padding: 10px; display: flex; align-items: center; gap: 10px; font-size: 13px; }
-    .btn-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
-    button { padding: 14px 26px; font-size: 16px; font-weight: 800; background: #3c8527; color: #fff; border: 3px solid #1b3d11; box-shadow: inset 3px 3px 0 #62cc43, inset -3px -3px 0 #255416; cursor: pointer; text-shadow: 2px 2px 0 #1b3d11; }
-    button:hover { background: #469c2e; }
-    button:active { transform: translateY(2px); }
-    .btn-gray { background: #525252; border-color: #1f1f1f; box-shadow: inset 3px 3px 0 #787878, inset -3px -3px 0 #333; text-shadow: 2px 2px 0 #1f1f1f; }
-    .btn-hard { background: #8f1d1d; border-color: #3b0909; box-shadow: inset 3px 3px 0 #d63c3c, inset -3px -3px 0 #5c1010; text-shadow: 2px 2px 0 #3b0909; }
-    .game-wrap { display: grid; grid-template-columns: 1fr 280px; gap: 20px; width: 100%; max-width: 1120px; }
-    @media (max-width: 820px) { .game-wrap { grid-template-columns: 1fr; } }
-    .play-col, .depth-col { background: #1d1d1d; border: 4px solid #383838; box-shadow: inset 3px 3px 0 #4f4f4f, inset -3px -3px 0 #0e0e0e; padding: 26px; display: flex; flex-direction: column; justify-content: space-between; }
-    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; background: #141414; border: 3px solid #0b0b0b; padding: 12px; margin-bottom: 20px; text-align: center; }
-    .hud span { display: block; font-size: 10px; text-transform: uppercase; color: #888; }
-    .hud strong { font-size: 22px; text-shadow: 2px 2px 0 #000; }
-    .urgent { color: #ff5555 !important; }
-    .q-box { background: #141414; border: 3px solid #2e2e2e; padding: 28px 20px; min-height: 120px; display: flex; align-items: center; justify-content: center; text-align: center; margin-bottom: 20px; }
-    #prompt { font-size: 24px; font-weight: 800; margin: 0; }
-    .guess-row { display: flex; gap: 10px; }
-    input { flex: 1; padding: 16px; font-size: 17px; font-weight: 700; background: #121212; color: #fff; border: 3px solid #0b0b0b; box-shadow: inset 2px 2px 0 #080808, inset -2px -2px 0 #383838; outline: none; }
-    input:focus { border-color: #55ff55; }
-    #feedback { min-height: 28px; margin-top: 14px; font-size: 17px; font-weight: 800; text-align: center; text-shadow: 1px 1px 0 #000; }
-    .hotbar { display: flex; justify-content: center; gap: 10px; background: #141414; border: 3px solid #0b0b0b; padding: 12px; margin-top: 18px; flex-wrap: wrap; }
-    .slot { width: 54px; height: 54px; background: #0e0e0e; border: 3px solid #2b2b2b; box-shadow: inset 3px 3px 0 #050505, inset -3px -3px 0 #3a3a3a; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; }
-    .slot.pop { transform: scale(1.2); }
-    .shaft { position: relative; height: 220px; border: 3px solid #0b0b0b; display: flex; flex-direction: column; overflow: hidden; margin: 12px 0; }
-    .layer { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 11px; font-weight: 800; text-transform: uppercase; text-shadow: 1px 1px 0 #000; border-bottom: 1px solid rgba(0,0,0,0.4); }
-    .l-grass { background: linear-gradient(180deg, #4ca638 28%, #79553a 28%); }
-    .l-stone { background: #6e6e6e; }
-    .l-deep { background: #3b3b42; }
-    .l-bed { background: repeating-linear-gradient(45deg, #1a1a1a, #1a1a1a 6px, #2e2e2e 6px, #2e2e2e 12px); color: #ff7777; }
-    #marker { position: absolute; left: 0; right: 0; top: 0%; height: 4px; background: #ffdd00; box-shadow: 0 0 10px #ffdd00; transition: top 0.4s; z-index: 5; }
-    #marker::after { content: "⛏️ YOU"; position: absolute; right: 6px; top: -17px; background: #000c; color: #ffdd00; font-size: 10px; font-weight: 900; padding: 1px 5px; border: 1px solid #ffdd00; }
-    .fact { background: #141414; border: 2px solid #2e2e2e; padding: 12px; font-size: 13px; line-height: 1.4; color: #ccc; }
-    .adv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 20px 0; }
-    .adv-card { background: #141414; border: 3px solid #2b2b2b; padding: 14px; display: flex; align-items: center; gap: 12px; opacity: 0.45; }
-    .adv-card.on { opacity: 1; border-color: #eab308; background: #241f10; }
-    .rarity { background: #262626; border: 1px solid #444; color: #aaa; font-size: 11px; font-weight: 800; padding: 2px 6px; }
-    .adv-card.on .rarity { border-color: #eab308; color: #fde047; }
-    #toast { position: fixed; top: 20px; right: 20px; background: #212121; border: 3px solid #eab308; padding: 12px 18px; display: none; align-items: center; gap: 12px; z-index: 999; box-shadow: 0 10px 25px #000; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Block Trivia — 50-Prompt Edition</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;font-family:'Segoe UI',sans-serif;background:#101012;color:#f5f5f5;overflow-x:hidden}
+.app{min-height:100vh;width:100vw;display:flex;flex-direction:column;background:radial-gradient(circle at top,#20232a,#0d0e11)}
+.top{background:#16181d;border-bottom:4px solid #2b303b;padding:10px 24px;display:flex;justify-content:space-between;align-items:center}
+.top h1{margin:0;font-size:22px;font-weight:900;text-shadow:2px 2px 0 #000}.top span{color:#55ff55}
+.bdg{background:#143311;border:2px solid #4ca638;color:#72ff59;font-size:11px;font-weight:800;padding:3px 8px}
+.stg{flex:1;display:flex;justify-content:center;align-items:stretch;width:100%}
+.pnl{background:#1b1e24;border:4px solid #353b47;box-shadow:inset 3px 3px 0 #4d5566,inset -3px -3px 0 #0d0f12,0 20px 50px #000c;padding:26px;width:100%;max-width:980px;margin:auto}
+.hero{font-size:40px;font-weight:900;margin:0 0 6px;text-align:center;text-shadow:0 4px 0 #000}.hero span{color:#55ff55}
+.sub{text-align:center;color:#a0a8b8;font-size:15px;margin-bottom:18px}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.sbox{background:#121418;border:3px solid #090a0c;box-shadow:inset 2px 2px 0 #07080a,inset -2px -2px 0 #2e333d;padding:10px;text-align:center}
+.sbox span{display:block;font-size:11px;text-transform:uppercase;color:#8892a4}.sbox strong{font-size:22px;text-shadow:2px 2px 0 #000}
+canvas.tex{image-rendering:pixelated;display:block}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:20px}
+.litem{background:#13151a;border:2px solid #2b303b;padding:8px;display:flex;align-items:center;gap:10px;font-size:13px}
+.brow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+button{padding:12px 20px;font-size:15px;font-weight:800;background:#3c8527;color:#fff;border:3px solid #1b3d11;box-shadow:inset 3px 3px 0 #62cc43,inset -3px -3px 0 #255416;cursor:pointer;text-shadow:2px 2px 0 #1b3d11}
+button:hover{background:#469c2e}button:active{transform:translateY(2px)}
+.b-day{background:#2563eb;border-color:#1e3a8a;box-shadow:inset 3px 3px 0 #60a5fa,inset -3px -3px 0 #1d4ed8}
+.b-gry{background:#4b5262;border-color:#1f2229;box-shadow:inset 3px 3px 0 #717b91,inset -3px -3px 0 #2f333d}
+.b-hrd{background:#991b1b;border-color:#450a0a;box-shadow:inset 3px 3px 0 #ef4444,inset -3px -3px 0 #7f1d1d}
+.gwrap{display:grid;grid-template-columns:1fr 310px;width:100%;min-height:calc(100vh - 54px)}
+@media(max-width:820px){.gwrap{grid-template-columns:1fr}.sgrid{grid-template-columns:repeat(2,1fr)}}
+.pcol{padding:24px;display:flex;flex-direction:column;justify-content:center;max-width:820px;width:100%;margin:0 auto}
+.mban{text-align:center;font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:10px}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#121418;border:3px solid #090a0c;padding:10px;margin-bottom:16px;text-align:center}
+.hud span{display:block;font-size:10px;text-transform:uppercase;color:#8892a4}.hud strong{font-size:19px;text-shadow:2px 2px 0 #000}
+.urg{color:#ff5555!important}
+.qbox{background:#16181d;border:4px solid #353b47;padding:26px 20px;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;margin-bottom:16px}
+#prompt{font-size:22px;font-weight:800;margin:0}#combo{margin-top:8px;font-size:12px;font-weight:900;color:#facc15}
+.grow{display:flex;gap:10px}
+input{flex:1;padding:14px;font-size:17px;font-weight:700;background:#101216;color:#fff;border:3px solid #090a0c;outline:none}input:focus{border-color:#55ff55}
+#fb{min-height:26px;margin-top:12px;font-size:16px;font-weight:800;text-align:center;text-shadow:1px 1px 0 #000}
+.hbar{display:flex;justify-content:center;gap:10px;background:#121418;border:3px solid #090a0c;padding:12px;margin-top:16px;flex-wrap:wrap}
+.slot{width:52px;height:52px;background:#0c0d10;border:3px solid #282c36;display:flex;align-items:center;justify-content:center;transition:transform .2s}.slot.pop{transform:scale(1.2)}
+.scol{position:relative;border-left:4px solid #2b303b;display:flex;flex-direction:column;min-height:100%;overflow:hidden}
+.lyr{display:flex;justify-content:space-between;padding:8px 12px;font-size:11px;font-weight:900;text-transform:uppercase;text-shadow:1px 1px 0 #000;border-bottom:2px solid #0007}
+.lg{flex:.7;background:linear-gradient(180deg,#4ca638 45%,#79553a 45%)}.ld{flex:1.3;background:#79553a}.ls{flex:3.5;background:#686868}.ldp{flex:2.5;background:#383840}.lb{flex:.8;background:repeating-linear-gradient(45deg,#161616,#161616 8px,#2c2c2c 8px,#2c2c2c 16px);color:#ff7777}
+#rig{position:absolute;left:12px;right:12px;top:2%;transition:top .5s;z-index:6;display:flex;align-items:center;gap:10px;pointer-events:none}
+.stag{background:#0e1014eb;border:2px solid #55ff55;padding:5px 9px;font-size:11px}.stag strong{color:#55ff55;display:block;font-size:13px}.stag span{color:#ffd700;font-weight:800}
+.fflt{position:absolute;bottom:12px;left:12px;right:12px;background:#0e1014f0;border:2px solid #3f4654;padding:10px;font-size:12px;color:#ddd;z-index:7}
+.ptcl{position:fixed;width:7px;height:7px;pointer-events:none;z-index:999;transition:transform .55s ease-out,opacity .55s ease-out}
+.ascr{max-height:55vh;overflow-y:auto;padding-right:6px;margin:16px 0}
+.agrd{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.acrd{background:#121418;border:3px solid #282c36;padding:12px;display:flex;align-items:center;gap:12px;opacity:.45}.acrd.on{opacity:1;border-color:#eab308;background:#241f10}
+.acrd.hrd{border-color:#4a1c1c}.acrd.hrd.on{border-color:#ef4444;background:#261212}
+.rar{background:#22262e;border:1px solid #444;color:#aaa;font-size:11px;font-weight:800;padding:2px 6px}.acrd.on .rar{border-color:#eab308;color:#fde047}
+#toast{position:fixed;top:20px;left:20px;background:#1b1e24;border:3px solid #eab308;padding:12px 18px;display:none;align-items:center;gap:12px;z-index:999;box-shadow:0 10px 25px #000}
+.hid{display:none!important}
+</style>
 </head>
 <body>
-
-<div id="toast">
-  <span style="font-size:28px">🏆</span>
-  <div>
-    <div style="color:#facc15;font-size:11px;font-weight:800">ADVANCEMENT MADE!</div>
-    <div id="t-title" style="font-weight:800;font-size:15px"></div>
-    <div id="t-pct" style="font-size:12px;color:#aaa"></div>
-  </div>
-</div>
-
+<div id="toast"><span style="font-size:28px">🏆</span><div><div style="color:#facc15;font-size:11px;font-weight:800">ADVANCEMENT MADE!</div><div id="tt" style="font-weight:800;font-size:15px"></div><div id="tp" style="font-size:12px;color:#aaa"></div></div></div>
 <div class="app">
-  <header class="top-bar">
-    <div style="display:flex;align-items:center;gap:10px">
-      <h1>BLOCK <span>TRIVIA</span></h1>
-      <span class="badge">⛏️ 14-Prompt Edition</span>
-    </div>
-    <button class="btn-gray" style="padding:6px 12px;font-size:13px" onclick="sfx=!sfx;this.innerText=sfx?'🔊 SFX: ON':'🔇 SFX: OFF'">🔊 SFX: ON</button>
-  </header>
-
-  <main class="stage">
-    <!-- START SCREEN -->
-    <div id="start-scr" class="panel">
-      <h2 class="hero">DIG TO <span>BEDROCK</span></h2>
-      <p class="sub">7 random prompts per run. Rare Minecraft knowledge digs deeper!</p>
-      <div class="stats-grid">
-        <div class="stat-box"><span>Total XP</span><strong id="s-xp">0</strong></div>
-        <div class="stat-box"><span>High Score</span><strong id="s-best">0</strong></div>
-        <div class="stat-box"><span>Advancements</span><strong id="s-adv">0/8</strong></div>
-      </div>
-      <div class="legend" id="legend"></div>
-      <div class="btn-row">
-        <button onclick="start(false)">▶ Normal Dig (25s)</button>
-        <button class="btn-hard" onclick="start(true)">🔥 Hard Mode (10s)</button>
-        <button class="btn-gray" onclick="showAdv(true)">🏆 Advancements</button>
-      </div>
-    </div>
-
-    <!-- GAME SCREEN -->
-    <div id="game-scr" class="game-wrap hidden">
-      <div class="play-col">
-        <div>
-          <div class="hud">
-            <div><span>Prompt</span><strong><span id="q-num">1</span> / 7</strong></div>
-            <div><span>Timer</span><strong id="timer">25s</strong></div>
-            <div><span>Score</span><strong id="score">0 / 700</strong></div>
-          </div>
-          <div class="q-box"><p id="prompt"></p></div>
-          <div id="in-area" class="guess-row">
-            <input id="guess" placeholder="Type your Minecraft answer..." autocomplete="off">
-            <button onclick="guess()">Dig</button>
-          </div>
-          <div id="feedback"></div>
-        </div>
-        <div>
-          <div class="hotbar" id="hotbar"></div>
-          <div id="end-btns" class="btn-row hidden" style="margin-top:18px">
-            <button onclick="start(hardMode)">🔄 Dig Again</button>
-            <button class="btn-gray" onclick="home()">🏠 Main Menu</button>
-          </div>
-        </div>
-      </div>
-
-      <aside class="depth-col">
-        <div>
-          <div style="text-align:center">
-            <span style="font-size:11px;color:#888;text-transform:uppercase">Elevation</span>
-            <strong id="y-val" style="display:block;font-size:28px;color:#55ff55;text-shadow:2px 2px 0 #000">Y 64</strong>
-          </div>
-          <div class="shaft">
-            <div id="marker"></div>
-            <div class="layer l-grass"><span>Surface</span><span>Y 64</span></div>
-            <div class="layer l-stone"><span>Stone</span><span>Y 16</span></div>
-            <div class="layer l-deep"><span>Deepslate</span><span>Y -32</span></div>
-            <div class="layer l-bed"><span>Bedrock</span><span>Y -64</span></div>
-          </div>
-        </div>
-        <div class="fact">
-          <strong style="color:#55ffff;font-size:11px;display:block;margin-bottom:4px">💡 DEPTH TRIVIA</strong>
-          <span id="fact-txt">Surface level! Score points to mine downward.</span>
-        </div>
-      </aside>
-    </div>
-
-    <!-- ADVANCEMENTS SCREEN -->
-    <div id="adv-scr" class="panel hidden">
-      <h2 style="margin:0;text-align:center;color:#ffaa00;font-size:28px">🏆 Advancements</h2>
-      <div class="adv-grid" id="adv-list"></div>
-      <div class="btn-row"><button class="btn-gray" onclick="showAdv(false)">⬅ Back</button></div>
-    </div>
-  </main>
+<header class="top"><div style="display:flex;align-items:center;gap:10px"><h1>BLOCK <span>TRIVIA</span></h1><span class="bdg">⛏️ 50-Prompt Edition</span></div><button class="b-gry" style="padding:6px 12px;font-size:13px" onclick="sfx=!sfx;this.innerText=sfx?'🔊 SFX: ON':'🔇 SFX: OFF'">🔊 SFX: ON</button></header>
+<main class="stg">
+<div id="s-scr" class="pnl">
+<h2 class="hero">DIG TO <span>BEDROCK</span></h2><p class="sub">50 curated Minecraft prompts. Dig deep, upgrade Steve's gear, and build your streak!</p>
+<div class="sgrid"><div class="sbox"><span>Total XP</span><strong id="s-xp">0</strong></div><div class="sbox"><span>High Score</span><strong id="s-bst">0</strong></div><div class="sbox"><span>Daily Streak</span><strong id="s-str" style="color:#60a5fa">0🔥</strong></div><div class="sbox"><span>Advancements</span><strong id="s-adv">0/14</strong></div></div>
+<div class="leg" id="leg"></div>
+<div class="brow"><button class="b-day" onclick="go('daily')">📅 Daily Dig</button><button onclick="go('normal')">▶ Unlimited (25s)</button><button class="b-hrd" onclick="go('hard')">🔥 Hard Mode (10s)</button><button class="b-gry" onclick="adv(1)">🏆 Advancements</button></div>
 </div>
-
+<div id="g-scr" class="gwrap hid">
+<div class="pcol">
+<div class="mban" id="mlbl"></div>
+<div class="hud"><div><span>Prompt</span><strong><span id="qn">1</span>/7</strong></div><div><span>Timer</span><strong id="tm">25s</strong></div><div><span>Run Time</span><strong id="rt" style="color:#55ffff">0.0s</strong></div><div><span>Score</span><strong id="sc">0/700</strong></div></div>
+<div class="qbox"><p id="prompt"></p><div id="combo"></div></div>
+<div id="ina" class="grow"><input id="gs" placeholder="Type your Minecraft answer..." autocomplete="off"><button onclick="chk()">Dig</button></div>
+<div id="fb"></div><div class="hbar" id="hb"></div>
+<div id="ebtn" class="brow hid" style="margin-top:18px"><button onclick="go(md==='daily'?'normal':md)">🔄 Dig Again</button><button class="b-gry" onclick="hm()">🏠 Main Menu</button></div>
+</div>
+<aside class="scol">
+<div id="rig"><canvas id="st-c" class="tex" width="22" height="22" style="width:66px;height:66px"></canvas><div class="stag"><strong id="yv">Y 64 · Grass</strong><span id="tl">🪵 Wood Shovel</span></div></div>
+<div class="lyr lg"><span>Grass</span><span>Y 64</span></div><div class="lyr ld"><span>Dirt</span><span>Y 54</span></div><div class="lyr ls"><span>Stone</span><span>Y 34</span></div><div class="lyr ldp"><span>Deepslate</span><span>Y -20</span></div><div class="lyr lb"><span>Bedrock</span><span>Y -64</span></div>
+<div class="fflt"><strong style="color:#55ffff">💡 DEPTH FACT: </strong><span id="ftxt">At Y 64 on the grass, a Wood Shovel is plenty to start digging!</span></div>
+</aside>
+</div>
+<div id="a-scr" class="pnl hid"><h2 style="margin:0;text-align:center;color:#ffaa00;font-size:28px">🏆 Advancements (<span id="acnt">0/14</span>)</h2><div class="ascr"><div class="agrd" id="alst"></div></div><div class="brow"><button class="b-gry" onclick="adv(0)">⬅ Back</button></div></div>
+</main></div>
 <script>
-  // 16x16 Exact Pixel-by-Pixel Textures
-  const metalRows = ["WWWWWWWWWWWWWWWL","WLLLLLLLLLLLLLLD","WLMMMMMMMMMMMMSD","WLMSSSSSSSSSSMSD","WLMSMLLLLLLWLMSD","WLMSMLWWWWWLMSDD","WLMSMLWLLLLMMSD ","WLMSMLWLMMMMMSD ","WLMSMLMLMMMMMSD ","WLMSMMMMMMMLMSD ","WLMSMMMMMMLWMSD ","WLMSMMMMMLWLMSD ","WLMSSSSSSSSSMSD ","WLMMMMMMMMMMMMSD","WDDDDDDDDDDDDDDD","LDDDDDDDDDDDDDDO"];
-  const TEX = {
-    dirt: { p: {A:"#866043",B:"#79553a",C:"#593d29",D:"#966c4a",E:"#4a3220",G:"#7b7b7b"}, r: ["BABCABBDABBCABBA","ABBDABACABBDABCB","CBBABBDABCBABBAD","ABACABBGBABBDABC","BBDBACABBDABACAB","ACABBDABACABBDBA","BBDABACABBDABACA","ABBCABBDABBCABBD","DABACABBDABACABB","ABBDABACABBDABAC","BBACABBDABGBABBD","ACABBDABACABBDAB","BBDABACABBDABACA","ABBCABBDABACABBD","CBBDABACABBDABAC","ABACABBDABBCABBA"] },
-    stone: { p: {A:"#7d7d7d",B:"#747474",C:"#8a8a8a",D:"#686868",E:"#959595"}, r: ["AAACCAAAABBBAAAA","BBBBDDDDAAAACCCC","AAACCCCEEEAAABBB","DDDDBBBBAAAACCCC","AAAACCCCBBBBDDDD","BBBBAAAACCCCEEEE","DDDDAAAABBBBCCCC","CCCCBBBBDDDDAAAA","AAAACCCCEEEEBBBB","BBBBDDDDAAAACCCC","DDDDAAAABBBBCCCC","AAAACCCCBBBBDDDD","CCCCBBBBAAAADDDD","BBBBAAAACCCCEEEE","DDDDCCCCBBBBAAAA","AAAABBBBDDDDCCCC"] },
-    iron: { p: {O:"#8c8c8c",W:"#ffffff",L:"#ececec",M:"#dcdcdc",S:"#c2c2c2",D:"#a8a8a8"}, r: metalRows },
-    gold: { p: {O:"#8c6200",W:"#ffffb5",L:"#fff04d",M:"#f9d81c",S:"#e0b112",D:"#b58100"}, r: metalRows },
-    diamond: { p: {O:"#13736c",W:"#e0fffc",L:"#8cfaf0",M:"#4aeddf",S:"#2bc7ba",D:"#19968c"}, r: metalRows },
-    netherite: { p: {O:"#1a161c",W:"#78697d",L:"#5c5061",M:"#443a47",S:"#322b35",D:"#241e26"}, r: ["WWWWWWWWWWWWWWWL","WLLLLLLLLLLLLLLD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMSSSSSSSSSSMSD","WLMSSSSSSSSSSMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMSSSSSSSSSSMSD","WLMMMMMMMMMMMMSD","WDDDDDDDDDDDDDDD","LDDDDDDDDDDDDDDO"] },
-    bedrock: { p: {A:"#0d0d0d",B:"#262626",C:"#454545",D:"#636363"}, r: ["ACBBADBCABBDACBA","BADCABCBDAACBBAD","CBADBCADCBBAADBC","DBCAACBDACBBDCAA","ACBBDCABBDACABBD","BADACBBCAADBCBAC","CBDABACDBCAABDCB","DACBBDCABBDACABA","ACBADBCABBDACBBC","BDCABCBDAACBBADA","CABDBCADCBBAADBC","DBCAACBDACBBDCAA","ACBBDCABBDACABBD","BADACBBCAADBCBAC","CBDABACDBCAABDCB","DACBBDCABBDACABA"] }
-  };
-
-  function blockCanvas(type, sz = 44) {
-    const c = document.createElement("canvas");
-    c.width = c.height = 16; c.style.width = c.style.height = sz + "px"; c.className = "tex";
-    const ctx = c.getContext("2d"), t = TEX[type] || TEX.bedrock;
-    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-      const ch = t.r[y][x]; ctx.fillStyle = t.p[ch === " " ? "D" : ch] || "#000"; ctx.fillRect(x, y, 1, 1);
-    }
-    return c;
-  }
-
-  // 8-Bit Web Audio Sound Effects
-  let sfx = true;
-  function beep(freq, dur = 0.12, type = "square") {
-    if (!sfx) return;
-    try {
-      const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
-      o.type = type; o.frequency.value = freq; g.gain.setValueAtTime(0.08, a.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
-      o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + dur);
-    } catch (e) {}
-  }
-
-  // 14-Prompt Question Bank (Includes ALL Overworld Biomes & All Stick Recipes)
-  const DB = [
-    {
-      q: "Name a biome found in the Overworld (All 53+ Biomes Included!)",
-      a: {
-        "plains":10,"forest":10,"desert":10,"jungle":10,"taiga":10,"savanna":10,"swamp":10,"ocean":10,"beach":10,"river":10,"meadow":10,"cherry grove":10,"dark forest":10,"birch forest":10,
-        "flower forest":15,"sunflower plains":15,"snowy plains":15,"snowy taiga":15,"snowy beach":15,"stony shore":15,"mangrove swamp":15,"badlands":15,"mesa":15,"pale garden":15,
-        "old growth birch forest":30,"old growth pine taiga":30,"old growth spruce taiga":30,"sparse jungle":30,"bamboo jungle":30,"savanna plateau":30,"windswept hills":30,"windswept forest":30,"windswept gravelly hills":30,"grove":30,"snowy slopes":30,"jagged peaks":30,"frozen peaks":30,"stony peaks":30,"warm ocean":30,"lukewarm ocean":30,"cold ocean":30,"frozen ocean":30,"frozen river":30,"wooded badlands":30,
-        "mushroom fields":60,"deep dark":60,"lush caves":60,"dripstone caves":60,"ice spikes":60,"windswept savanna":60,"deep lukewarm ocean":60,"deep cold ocean":60,"deep frozen ocean":60,"deep ocean":60,
-        "eroded badlands":85,"modified jungle":85,
-        "modified jungle edge":100
-      }
-    },
-    {
-      q: "Name an item crafted using sticks",
-      a: {
-        "torch":10,"ladder":10,"sword":10,"pickaxe":10,"axe":10,"shovel":10,"hoe":10,"wooden sword":10,"wooden pickaxe":10,"wooden axe":10,"wooden shovel":10,"wooden hoe":10,"stone sword":10,"stone pickaxe":10,"stone axe":10,"stone shovel":10,"stone hoe":10,"iron sword":10,"iron pickaxe":10,"iron axe":10,"iron shovel":10,"iron hoe":10,"diamond sword":10,"diamond pickaxe":10,"diamond axe":10,"diamond shovel":10,"diamond hoe":10,"bow":10,"arrow":10,"fishing rod":10,"sign":10,"oak sign":10,"fence":10,"fence gate":10,
-        "lever":15,"redstone torch":15,"campfire":15,"painting":15,"banner":15,
-        "golden sword":30,"golden pickaxe":30,"golden axe":30,"golden shovel":30,"golden hoe":30,"gold sword":30,"gold pickaxe":30,"gold axe":30,"gold shovel":30,"gold hoe":30,"rail":30,"powered rail":30,
-        "armor stand":60,"crossbow":60,"grindstone":60,"item frame":60,"copper sword":60,"copper pickaxe":60,"copper axe":60,"copper shovel":60,"copper hoe":60,"soul torch":60,"soul campfire":60,
-        "brush":85,"tripwire hook":85,"activator rail":85,"detector rail":85,"spear":85,"wooden spear":85,"stone spear":85,"iron spear":85,"golden spear":85,"diamond spear":85,"copper spear":85,
-        "copper torch":100
-      }
-    },
-    { q: "Name a mob that spawns naturally in the Nether", a: { "zombie piglin":10,"zombified piglin":10,"ghast":10,"blaze":10,"piglin":10,"enderman":10,"skeleton":10,"magma cube":10,"hoglin":15,"wither skeleton":15,"strider":30,"piglin brute":60,"zoglin":85,"chicken":100 } },
-    { q: "Name a light-emitting block", a: { "torch":10,"glowstone":10,"lantern":10,"lava":10,"sea lantern":10,"redstone lamp":10,"shroomlight":15,"jack o lantern":15,"campfire":15,"beacon":30,"soul torch":30,"soul lantern":30,"end rod":60,"froglight":60,"crying obsidian":60,"magma block":85,"conduit":85,"sculk catalyst":85,"calibrated sculk sensor":100 } },
-    { q: "Name a food item that restores hunger", a: { "apple":10,"bread":10,"steak":10,"cooked beef":10,"cooked porkchop":10,"golden apple":10,"carrot":10,"baked potato":10,"cooked chicken":10,"melon slice":15,"cookie":15,"pumpkin pie":15,"suspicious stew":30,"honey bottle":30,"rabbit stew":60,"beetroot soup":60,"dried kelp":85,"glow berries":85,"chorus fruit":85,"enchanted golden apple":100 } },
-    { q: "Name a hostile mob that cannot burn in sunlight", a: { "creeper":10,"spider":10,"enderman":10,"witch":10,"slime":10,"husk":15,"pillager":15,"cave spider":15,"vindicator":30,"evoker":30,"ravager":30,"guardian":30,"warden":60,"breeze":60,"silverfish":60,"endermite":85,"shulker":85,"vex":85,"elder guardian":100 } },
-    { q: "Name an item found in End City chests", a: { "diamond":10,"iron ingot":10,"gold ingot":10,"emerald":10,"diamond sword":10,"diamond pickaxe":10,"saddle":10,"enchanted book":15,"iron shovel":15,"diamond shovel":15,"iron armor":30,"diamond armor":30,"beetroot seeds":60,"iron horse armor":60,"gold horse armor":60,"diamond horse armor":85,"obsidian":85,"spire armor trim":100 } },
-    { q: "Name a boss or mini-boss mob", a: { "ender dragon":10,"wither":10,"warden":15,"elder guardian":30,"ravager":60,"evoker":85,"piglin brute":100 } },
-    { q: "Name an ore block found underground", a: { "coal ore":10,"iron ore":10,"gold ore":10,"diamond ore":10,"redstone ore":10,"lapis ore":15,"copper ore":15,"emerald ore":30,"nether quartz ore":60,"nether gold ore":85,"ancient debris":100 } },
-    { q: "Name a passive mob you can breed", a: { "cow":10,"pig":10,"sheep":10,"chicken":10,"wolf":10,"cat":15,"horse":15,"rabbit":15,"bee":30,"axolotl":30,"fox":60,"turtle":60,"frog":85,"strider":85,"sniffer":100 } },
-    { q: "Name a potion you can brew in a Brewing Stand", a: { "healing":10,"swiftness":10,"strength":10,"regeneration":10,"fire resistance":10,"night vision":15,"invisibility":15,"water breathing":15,"leaping":30,"poison":30,"weakness":30,"slowness":60,"slow falling":60,"turtle master":85,"weaving":85,"oozing":100 } },
-    { q: "Name an enchantment for a sword", a: { "sharpness":10,"unbreaking":10,"mending":10,"looting":10,"fire aspect":10,"smite":15,"knockback":15,"bane of arthropods":30,"sweeping edge":60,"curse of vanishing":100 } },
-    { q: "Name a generated structure in the Overworld", a: { "village":10,"mineshaft":10,"ruined portal":10,"desert temple":10,"shipwreck":15,"pillager outpost":15,"ocean monument":30,"woodland mansion":30,"ancient city":60,"trial chambers":60,"stronghold":85,"igloo":85,"jungle temple":100 } },
-    { q: "Name a music disc in Minecraft", a: { "cat":10,"13":10,"pigstep":10,"otherside":15,"stal":15,"mall":30,"chirp":30,"blocks":30,"strad":60,"ward":60,"wait":60,"relic":85,"creator":85,"5":100 } }
-  ];
-
-  const ADVS = [
-    { id:"dirty", icon:"🟫", name:"Dirty Caves", pct:"92.4%", desc:"Dig up a common Dirt-tier (10 pt) answer." },
-    { id:"smart", icon:"🪨", name:"Overthinker", pct:"64.8%", desc:"Land a tricky Stone 'Too Smart' (15 pt) answer." },
-    { id:"blue", icon:"💎", name:"Shiny Blue Rocks", pct:"28.5%", desc:"Uncover a Diamond-tier (85 pt) answer." },
-    { id:"sea", icon:"🌊", name:"Below Sea Level", pct:"19.2%", desc:"Reach Y 0 or deeper (350+ pts) in one run." },
-    { id:"hard", icon:"🔥", name:"Nether Reflexes", pct:"8.1%", desc:"Score 300+ points in Hard Mode (10s timer)." },
-    { id:"vet", icon:"⭐", name:"Bedrock Veteran", pct:"4.7%", desc:"Reach 1,000 Total XP across your games." },
-    { id:"luck", icon:"🍀", name:"Deep Cut Explorer", pct:"1.9%", desc:"Find 3 or more Netherite answers in one game." },
-    { id:"debris", icon:"🟪", name:"Cover Me in Debris", pct:"0.3%", desc:"Get ALL 7 Netherite answers (700/700) in one game!" }
-  ];
-
-  const FACTS = [
-    { y:40, t:"Y 64 is Overworld sea level—where rivers, beaches, and plains generate." },
-    { y:10, t:"Between Y 16 and Y 48, Iron Ore generates in massive veins!" },
-    { y:-15, t:"Below Y 0, Stone transitions into tough Deepslate." },
-    { y:-45, t:"Gold and Redstone generate heavily in the Deepslate layer." },
-    { y:-64, t:"Diamond Ore peaks at Y -59, just above Bedrock at Y -64!" }
-  ];
-
-  let save = JSON.parse(localStorage.getItem("btSave2")) || { xp: 0, best: 0, adv: [] };
-  let qs = [], idx = 0, score = 0, neth = 0, time = 25, tid, hardMode = false;
-
-  function persist() {
-    localStorage.setItem("btSave2", JSON.stringify(save));
-    document.getElementById("s-xp").innerText = save.xp;
-    document.getElementById("s-best").innerText = save.best;
-    document.getElementById("s-adv").innerText = `${save.adv.length}/${ADVS.length}`;
-  }
-
-  function unlock(id) {
-    if (!save.adv.includes(id)) {
-      save.adv.push(id); persist();
-      const a = ADVS.find(x => x.id === id);
-      if (a) {
-        document.getElementById("t-title").innerText = a.name;
-        document.getElementById("t-pct").innerText = `Only ${a.pct} of players have this!`;
-        const el = document.getElementById("toast"); el.style.display = "flex";
-        beep(880, 0.25); setTimeout(() => el.style.display = "none", 3800);
-      }
-    }
-  }
-
-  function updateDepth(pts) {
-    const y = Math.round(64 - (pts / 700) * 128);
-    document.getElementById("y-val").innerText = `Y ${y}`;
-    document.getElementById("marker").style.top = Math.min(96, (pts / 700) * 96) + "%";
-    document.getElementById("fact-txt").innerText = (FACTS.find(f => y >= f.y) || FACTS[4]).t;
-  }
-
-  function start(hard) {
-    hardMode = hard;
-    qs = [...DB].sort(() => Math.random() - 0.5).slice(0, 7);
-    idx = score = neth = 0;
-    document.getElementById("score").innerText = "0 / 700";
-    document.getElementById("feedback").innerText = "";
-    document.getElementById("in-area").classList.remove("hidden");
-    document.getElementById("end-btns").classList.add("hidden");
-    document.getElementById("hotbar").innerHTML = Array(7).fill(0).map((_, i) => `<div class="slot" id="sl-${i}"></div>`).join("");
-    updateDepth(0);
-    ["start-scr", "adv-scr"].forEach(id => document.getElementById(id).classList.add("hidden"));
-    document.getElementById("game-scr").classList.remove("hidden");
-    nextQ();
-  }
-
-  function home() {
-    clearInterval(tid); persist();
-    ["game-scr", "adv-scr"].forEach(id => document.getElementById(id).classList.add("hidden"));
-    document.getElementById("start-scr").classList.remove("hidden");
-  }
-
-  function showAdv(open) {
-    document.getElementById("adv-list").innerHTML = ADVS.map(a => {
-      const on = save.adv.includes(a.id);
-      return `<div class="adv-card ${on?"on":""}"><span style="font-size:28px">${on?a.icon:"🔒"}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><strong style="color:${on?"#ffaa00":"#ccc"}">${a.name}</strong><span class="rarity">${a.pct}</span></div><div style="font-size:12px;color:#999">${a.desc}</div></div></div>`;
-    }).join("");
-    document.getElementById("start-scr").classList.toggle("hidden", open);
-    document.getElementById("adv-scr").classList.toggle("hidden", !open);
-  }
-
-  function tier(pts) {
-    if (pts === 100) return { b:"netherite", n:"NETHERITE", c:"#c084fc", f:980 };
-    if (pts === 85) return { b:"diamond", n:"Diamond", c:"#4aeddf", f:780 };
-    if (pts === 60) return { b:"gold", n:"Gold", c:"#f9d81c", f:620 };
-    if (pts === 30) return { b:"iron", n:"Iron", c:"#fff", f:480 };
-    if (pts === 15) return { b:"stone", n:"Stone (Too Smart!)", c:"#b5b5b5", f:360 };
-    if (pts === 10) return { b:"dirt", n:"Dirt", c:"#b8845c", f:260 };
-    return { b:"bedrock", n:"Bedrock (Miss)", c:"#ff5555", f:140 };
-  }
-
-  function nextQ() {
-    if (idx >= 7) {
-      clearInterval(tid);
-      const fy = Math.round(64 - (score / 700) * 128);
-      document.getElementById("prompt").innerText = `🎉 Final Score: ${score}/700 (Reached Y ${fy})`;
-      document.getElementById("in-area").classList.add("hidden");
-      document.getElementById("end-btns").classList.remove("hidden");
-      save.xp += score; if (score > save.best) save.best = score;
-      if (score >= 350) unlock("sea");
-      if (hardMode && score >= 300) unlock("hard");
-      if (save.xp >= 1000) unlock("vet");
-      if (neth >= 3) unlock("luck");
-      if (neth === 7) unlock("debris");
-      persist(); return;
-    }
-    document.getElementById("q-num").innerText = idx + 1;
-    document.getElementById("prompt").innerText = qs[idx].q;
-    const inp = document.getElementById("guess"); inp.value = ""; inp.focus();
-    time = hardMode ? 10 : 25;
-    const tEl = document.getElementById("timer"); tEl.innerText = time + "s"; tEl.classList.remove("urgent");
-    clearInterval(tid);
-    tid = setInterval(() => {
-      time--; tEl.innerText = time + "s";
-      if (time <= 4) tEl.classList.add("urgent");
-      if (time <= 0) finishQ(0, "⏰ Time's up! 0 pts");
-    }, 1000);
-  }
-
-  function guess() {
-    const raw = document.getElementById("guess").value.toLowerCase().trim();
-    const list = qs[idx].a;
-    const pts = hardMode ? list[raw] : (list[raw] || list[raw.replace(/s$/, "")]);
-    if (pts) {
-      score += pts;
-      document.getElementById("score").innerText = `${score} / 700`;
-      updateDepth(score);
-      if (pts === 10) unlock("dirty");
-      if (pts === 15) unlock("smart");
-      if (pts === 85) unlock("blue");
-      if (pts === 100) neth++;
-      const t = tier(pts);
-      finishQ(pts, `⛏️ ${t.n}! +${pts} pts`);
-    } else {
-      if (hardMode) { time = Math.max(1, time - 2); document.getElementById("timer").innerText = time + "s"; }
-      const fb = document.getElementById("feedback"); fb.style.color = "#ff5555";
-      fb.innerText = hardMode ? "❌ Miss! -2 seconds!" : "❌ Not on the list—keep guessing!";
-      document.getElementById("guess").value = ""; beep(150, 0.1, "sawtooth");
-    }
-  }
-
-  function finishQ(pts, msg) {
-    const t = tier(pts), fb = document.getElementById("feedback");
-    fb.style.color = t.c; fb.innerText = msg; beep(t.f, 0.16);
-    const sl = document.getElementById(`sl-${idx}`);
-    sl.innerHTML = ""; sl.appendChild(blockCanvas(t.b, 44)); sl.classList.add("pop");
-    setTimeout(() => sl.classList.remove("pop"), 200);
-    idx++; nextQ();
-  }
-
-  document.getElementById("guess").addEventListener("keypress", e => { if (e.key === "Enter") guess(); });
-
-  // Build Start Legend
-  [["dirt","Dirt","10 pts","#b8845c"],["stone","Too Smart","15 pts","#b5b5b5"],["iron","Iron","30 pts","#fff"],["gold","Gold","60 pts","#f9d81c"],["diamond","Diamond","85 pts","#4aeddf"],["netherite","Netherite","100 pts","#c084fc"]].forEach(x => {
-    const d = document.createElement("div"); d.className = "leg-item"; d.appendChild(blockCanvas(x[0], 32));
-    d.innerHTML += `<div><strong style="color:${x[3]};display:block">${x[1]}</strong><span style="color:#999">${x[2]}</span></div>`;
-    document.getElementById("legend").appendChild(d);
-  });
-  persist();
+const mR=["WWWWWWWWWWWWWWWL","WLLLLLLLLLLLLLLD","WLMMMMMMMMMMMMSD","WLMSSSSSSSSSSMSD","WLMSMLLLLLLWLMSD","WLMSMLWWWWWLMSDD","WLMSMLWLLLLMMSDD","WLMSMLWLMMMMMSDD","WLMSMLMLMMMMMSDD","WLMSMMMMMMMLMSDD","WLMSMMMMMMLWMSDD","WLMSMMMMMLWLMSDD","WLMSSSSSSSSSMSDD","WLMMMMMMMMMMMMSD","WDDDDDDDDDDDDDDD","LDDDDDDDDDDDDDDO"];
+const TEX={dirt:{p:{A:"#866043",B:"#79553a",C:"#593d29",D:"#966c4a",G:"#7b7b7b"},r:["BABCABBDABBCABBA","ABBDABACABBDABCB","CBBABBDABCBABBAD","ABACABBGBABBDABC","BBDBACABBDABACAB","ACABBDABACABBDBA","BBDABACABBDABACA","ABBCABBDABBCABBD","DABACABBDABACABB","ABBDABACABBDABAC","BBACABBDABGBABBD","ACABBDABACABBDAB","BBDABACABBDABACA","ABBCABBDABACABBD","CBBDABACABBDABAC","ABACABBDABBCABBA"]},stone:{p:{A:"#7d7d7d",B:"#747474",C:"#8a8a8a",D:"#686868",E:"#959595"},r:["AAACCAAAABBBAAAA","BBBBDDDDAAAACCCC","AAACCCCEEEAAABBB","DDDDBBBBAAAACCCC","AAAACCCCBBBBDDDD","BBBBAAAACCCCEEEE","DDDDAAAABBBBCCCC","CCCCBBBBDDDDAAAA","AAAACCCCEEEEBBBB","BBBBDDDDAAAACCCC","DDDDAAAABBBBCCCC","AAAACCCCBBBBDDDD","CCCCBBBBAAAADDDD","BBBBAAAACCCCEEEE","DDDDCCCCBBBBAAAA","AAAABBBBDDDDCCCC"]},iron:{p:{O:"#8c8c8c",W:"#fff",L:"#ececec",M:"#dcdcdc",S:"#c2c2c2",D:"#a8a8a8"},r:mR},gold:{p:{O:"#8c6200",W:"#ffffb5",L:"#fff04d",M:"#f9d81c",S:"#e0b112",D:"#b58100"},r:mR},diamond:{p:{O:"#13736c",W:"#e0fffc",L:"#8cfaf0",M:"#4aeddf",S:"#2bc7ba",D:"#19968c"},r:mR},netherite:{p:{O:"#1a161c",W:"#78697d",L:"#5c5061",M:"#443a47",S:"#322b35",D:"#241e26"},r:["WWWWWWWWWWWWWWWL","WLLLLLLLLLLLLLLD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMSSSSSSSSSSMSD","WLMSSSSSSSSSSMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMMMMMSSMMMMMSD","WLMSSSSSSSSSSMSD","WLMMMMMMMMMMMMSD","WDDDDDDDDDDDDDDD","LDDDDDDDDDDDDDDO"]},bedrock:{p:{A:"#0d0d0d",B:"#262626",C:"#454545",D:"#636363"},r:["ACBBADBCABBDACBA","BADCABCBDAACBBAD","CBADBCADCBBAADBC","DBCAACBDACBBDCAA","ACBBDCABBDACABBD","BADACBBCAADBCBAC","CBDABACDBCAABDCB","DACBBDCABBDACABA","ACBADBCABBDACBBC","BDCABCBDAACBBADA","CABDBCADCBBAADBC","DBCAACBDACBBDCAA","ACBBDCABBDACABBD","BADACBBCAADBCBAC","CBDABACDBCAABDCB","DACBBDCABBDACABA"]}};
+function bCvs(t,s=44){const c=document.createElement("canvas");c.width=c.height=16;c.style.width=c.style.height=s+"px";c.className="tex";const x=c.getContext("2d"),d=TEX[t]||TEX.bedrock;for(let r=0;r<16;r++)for(let l=0;l<16;l++){x.fillStyle=d.p[d.r[r][l]]||"#000";x.fillRect(l,r,1,1)}return c}
+function dStv(t){const c=document.getElementById("st-c"),x=c.getContext("2d");x.clearRect(0,0,22,22);x.fillStyle="#3b2514";x.fillRect(4,1,8,2);x.fillRect(4,3,1,1);x.fillRect(11,3,1,1);x.fillStyle="#b88463";x.fillRect(4,3,8,5);x.fillStyle="#fff";x.fillRect(5,4,1,1);x.fillRect(10,4,1,1);x.fillStyle="#483699";x.fillRect(6,4,1,1);x.fillRect(9,4,1,1);x.fillStyle="#7a4e37";x.fillRect(6,6,4,1);x.fillStyle="#00a8a8";x.fillRect(4,8,8,7);x.fillRect(2,8,2,3);x.fillRect(12,8,2,3);x.fillStyle="#b88463";x.fillRect(2,11,2,3);x.fillRect(12,11,2,3);x.fillStyle="#3c44aa";x.fillRect(4,15,8,5);x.fillStyle="#555";x.fillRect(4,20,8,2);const m={ws:["#9c733e","#6e4e26",0],is:["#e6e6e6","#9e9e9e",0],wp:["#9c733e","#6e4e26",1],sp:["#9a9a9a","#636363",1],ip:["#fff","#a8a8a8",1],dp:["#4aeddf","#17968c",1]}[t]||["#9c733e","#6e4e26",0];x.fillStyle="#6b4724";[0,1,2,3].forEach(i=>x.fillRect(13+i,12-i,1,1));if(!m[2]){x.fillStyle=m[1];x.fillRect(16,6,4,4);x.fillStyle=m[0];x.fillRect(17,5,3,3)}else{x.fillStyle=m[1];x.fillRect(14,5,6,2);x.fillRect(19,6,2,5);x.fillStyle=m[0];x.fillRect(15,5,5,1);x.fillRect(19,6,1,4)}}
+function brst(e,c){const r=e.getBoundingClientRect();for(let i=0;i<12;i++){const p=document.createElement("div");p.className="ptcl";p.style.background=c;p.style.left=(r.left+r.width/2)+"px";p.style.top=(r.top+r.height/2)+"px";document.body.appendChild(p);const dx=(Math.random()-.5)*110,dy=(Math.random()-.8)*100;requestAnimationFrame(()=>{p.style.transform=`translate(${dx}px,${dy}px) scale(.3)`;p.style.opacity="0"});setTimeout(()=>p.remove(),580)}}
+let sfx=1;function bp(f,d=.12,t="square"){if(!sfx)return;try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+d)}catch(e){}}
+const DB=[
+["Name a biome found in the Overworld",{plains:10,forest:10,desert:10,jungle:10,taiga:10,savanna:10,swamp:10,ocean:10,beach:10,river:10,meadow:10,"cherry grove":10,"dark forest":10,"birch forest":10,"flower forest":15,"sunflower plains":15,"snowy plains":15,"snowy taiga":15,"snowy beach":15,"stony shore":15,"mangrove swamp":15,badlands:15,mesa:15,"pale garden":15,"old growth birch forest":30,"old growth pine taiga":30,"old growth spruce taiga":30,"sparse jungle":30,"bamboo jungle":30,"savanna plateau":30,"windswept hills":30,"windswept forest":30,"windswept gravelly hills":30,grove:30,"snowy slopes":30,"jagged peaks":30,"frozen peaks":30,"stony peaks":30,"warm ocean":30,"lukewarm ocean":30,"cold ocean":30,"frozen ocean":30,"frozen river":30,"wooded badlands":30,"mushroom fields":60,"deep dark":60,"lush caves":60,"dripstone caves":60,"ice spikes":60,"windswept savanna":60,"deep lukewarm ocean":60,"deep cold ocean":60,"deep frozen ocean":60,"deep ocean":60,"eroded badlands":85,"modified jungle":85,"modified jungle edge":100}],
+["Name an item crafted using sticks",{torch:10,ladder:10,sword:10,pickaxe:10,axe:10,shovel:10,hoe:10,"wooden sword":10,"wooden pickaxe":10,"wooden axe":10,"wooden shovel":10,"wooden hoe":10,"stone sword":10,"stone pickaxe":10,"stone axe":10,"stone shovel":10,"stone hoe":10,"iron sword":10,"iron pickaxe":10,"iron axe":10,"iron shovel":10,"iron hoe":10,"diamond sword":10,"diamond pickaxe":10,"diamond axe":10,"diamond shovel":10,"diamond hoe":10,bow:10,arrow:10,"fishing rod":10,sign:10,"oak sign":10,fence:10,"fence gate":10,lever:15,"redstone torch":15,campfire:15,painting:15,banner:15,"golden sword":30,"golden pickaxe":30,"golden axe":30,"golden shovel":30,"golden hoe":30,"gold sword":30,"gold pickaxe":30,"gold axe":30,"gold shovel":30,"gold hoe":30,rail:30,"powered rail":30,"armor stand":60,crossbow:60,grindstone:60,"item frame":60,"copper sword":60,"copper pickaxe":60,"copper axe":60,"copper shovel":60,"copper hoe":60,"soul torch":60,"soul campfire":60,brush:85,"tripwire hook":85,"activator rail":85,"detector rail":85,spear:85,"wooden spear":85,"stone spear":85,"iron spear":85,"golden spear":85,"diamond spear":85,"copper spear":85,"copper torch":100}],
+["Name a mob that spawns naturally in the Nether",{"zombie piglin":10,"zombified piglin":10,ghast:10,blaze:10,piglin:10,enderman:10,skeleton:10,"magma cube":10,hoglin:15,"wither skeleton":15,strider:30,"piglin brute":60,zoglin:85,chicken:100}],
+["Name a light-emitting block",{torch:10,glowstone:10,lantern:10,lava:10,"sea lantern":10,"redstone lamp":10,shroomlight:15,"jack o lantern":15,campfire:15,beacon:30,"soul torch":30,"soul lantern":30,"end rod":60,froglight:60,"crying obsidian":60,"magma block":85,conduit:85,"sculk catalyst":85,"calibrated sculk sensor":100}],
+["Name a food item that restores hunger",{apple:10,bread:10,steak:10,"cooked beef":10,"cooked porkchop":10,"golden apple":10,carrot:10,"baked potato":10,"cooked chicken":10,"melon slice":15,cookie:15,"pumpkin pie":15,"suspicious stew":30,"honey bottle":30,"rabbit stew":60,"beetroot soup":60,"dried kelp":85,"glow berries":85,"chorus fruit":85,"enchanted golden apple":100}],
+["Name a hostile mob that cannot burn in sunlight",{creeper:10,spider:10,enderman:10,witch:10,slime:10,husk:15,pillager:15,"cave spider":15,vindicator:30,evoker:30,ravager:30,guardian:30,warden:60,breeze:60,silverfish:60,endermite:85,shulker:85,vex:85,"elder guardian":100}],
+["Name an item found in End City chests",{diamond:10,"iron ingot":10,"gold ingot":10,emerald:10,"diamond sword":10,"diamond pickaxe":10,saddle:10,"enchanted book":15,"iron shovel":15,"diamond shovel":15,"iron armor":30,"diamond armor":30,"beetroot seeds":60,"iron horse armor":60,"gold horse armor":60,"diamond horse armor":85,obsidian:85,"spire armor trim":100}],
+["Name a boss or mini-boss mob",{"ender dragon":10,wither:10,warden:15,"elder guardian":30,ravager:60,evoker:85,"piglin brute":100}],
+["Name an ore block found underground",{"coal ore":10,"iron ore":10,"gold ore":10,"diamond ore":10,"redstone ore":10,"lapis ore":15,"copper ore":15,"emerald ore":30,"nether quartz ore":60,"nether gold ore":85,"ancient debris":100}],
+["Name a passive mob you can breed",{cow:10,pig:10,sheep:10,chicken:10,wolf:10,cat:15,horse:15,rabbit:15,bee:30,axolotl:30,fox:60,turtle:60,frog:85,strider:85,sniffer:100}],
+["Name a potion you can brew in a Brewing Stand",{healing:10,swiftness:10,strength:10,regeneration:10,"fire resistance":10,"night vision":15,invisibility:15,"water breathing":15,leaping:30,poison:30,weakness:30,slowness:60,"slow falling":60,"turtle master":85,weaving:85,oozing:100}],
+["Name an enchantment for a sword",{sharpness:10,unbreaking:10,mending:10,looting:10,"fire aspect":10,smite:15,knockback:15,"bane of arthropods":30,"sweeping edge":60,"curse of vanishing":100}],
+["Name a generated structure in the Overworld",{village:10,mineshaft:10,"ruined portal":10,"desert temple":10,shipwreck:15,"pillager outpost":15,"ocean monument":30,"woodland mansion":30,"ancient city":60,"trial chambers":60,stronghold:85,igloo:85,"jungle temple":100}],
+["Name a music disc in Minecraft",{cat:10,13:10,pigstep:10,otherside:15,stal:15,mall:30,chirp:30,blocks:30,strad:60,ward:60,wait:60,relic:85,creator:85,5:100}],
+["Name a Villager profession",{farmer:10,librarian:10,armorer:10,weaponsmith:10,toolsmith:10,cleric:15,butcher:15,fletcher:15,cartographer:30,fisherman:30,shepherd:60,leatherworker:60,mason:85,"stone mason":85,nitwit:100}],
+["Name a Redstone component",{"redstone dust":10,lever:10,button:10,piston:10,"sticky piston":10,repeater:15,comparator:15,observer:15,hopper:30,dropper:30,dispenser:30,"daylight detector":60,target:60,"sculk sensor":85,crafter:100}],
+["Name an enchantment for boots",{"feather falling":10,protection:10,unbreaking:10,mending:10,"depth strider":15,"frost walker":15,"soul speed":30,thorns:60,"swift sneak":85,"curse of binding":100}],
+["Name a block found naturally in the End",{"end stone":10,obsidian:10,"purpur block":15,"end rod":15,"chorus plant":30,"chorus flower":30,"end stone bricks":60,"shulker box":85,"dragon egg":100}],
+["Name a Nether biome",{"nether wastes":10,"crimson forest":15,"warped forest":15,"soul sand valley":30,"basalt deltas":85,hell:100}],
+["Name a type of wood log in Minecraft",{oak:10,"oak log":10,spruce:10,birch:10,jungle:10,acacia:15,"dark oak":15,cherry:15,mangrove:30,"crimson stem":60,"warped stem":60,"pale oak":85,"bamboo block":100}],
+["Name a mob that can drop bones when killed",{skeleton:10,"wither skeleton":15,stray:30,bogged:60,salmon:85,cod:85,"tropical fish":100}],
+["Name a block affected by gravity",{sand:10,gravel:10,anvil:15,"red sand":30,"concrete powder":30,"dragon egg":60,"pointed dripstone":85,scaffolding:85,"suspicious sand":100}],
+["Name an item crafted using iron ingots",{"iron sword":10,"iron pickaxe":10,"iron chestplate":10,bucket:10,shield:10,shears:15,"flint and steel":15,anvil:30,hopper:30,cauldron:60,compass:60,minecart:85,"heavy weighted pressure plate":100}],
+["Name a flower that is 1 block tall",{dandelion:10,poppy:10,"blue orchid":15,allium:15,"oxeye daisy":30,cornflower:30,"lily of the valley":60,"wither rose":85,torchflower:85,"open eyeblossom":100}],
+["Name a mob that can spawn in a Trial Chamber",{breeze:10,bogged:15,zombie:15,skeleton:15,husk:30,stray:30,slime:60,"cave spider":60,silverfish:85,"baby zombie":100}],
+["Name a dye color in Minecraft",{red:10,blue:10,green:10,yellow:10,white:10,black:10,purple:15,pink:15,orange:15,cyan:30,lime:30,"light blue":60,magenta:60,brown:85,"light gray":100}],
+["Name an enchantment for a bow",{power:10,punch:15,flame:15,infinity:30,unbreaking:30,mending:60,"curse of vanishing":100}],
+["Name a block you can use as furnace fuel",{coal:10,charcoal:10,"oak planks":10,"lava bucket":15,"coal block":15,"blaze rod":30,"dried kelp block":60,bamboo:85,jukebox:85,"dead bush":100}],
+["Name a mob that can wear armor",{zombie:10,skeleton:10,piglin:15,"wither skeleton":15,husk:30,drowned:30,stray:60,bogged:60,"zombified piglin":85,giant:100}],
+["Name a Smithing Template Armor Trim",{ward:10,silence:15,coast:15,dune:30,sentry:30,vex:60,wild:60,tide:60,snout:85,rib:85,eye:85,spire:85,wayfinder:100}],
+["Name a non-mob entity in Minecraft",{boat:10,minecart:10,arrow:15,"item frame":15,painting:30,"armor stand":30,"ender pearl":60,fireball:60,"end crystal":85,"experience orb":85,"area effect cloud":100}],
+["Name an aquatic mob",{squid:10,cod:10,salmon:10,dolphin:15,guardian:15,pufferfish:30,"tropical fish":30,"glow squid":60,axolotl:60,"elder guardian":85,tadpole:100}],
+["Name a block that cannot be pushed by a piston",{obsidian:10,bedrock:10,chest:15,furnace:15,spawner:30,beacon:30,"enchanting table":60,"crying obsidian":60,"ender chest":85,"reinforced deepslate":85,lodestone:100}],
+["Name a weapon or tool that cannot be crafted",{trident:10,mace:15,"chainmail helmet":30,"chainmail chestplate":30,bell:60,"totem of undying":60,"debug stick":85,"command block":100}],
+["Name a tree sapling in Minecraft",{"oak sapling":10,"spruce sapling":10,"birch sapling":10,"jungle sapling":15,"acacia sapling":15,"dark oak sapling":30,"cherry sapling":30,"mangrove propagule":60,azalea:85,"flowering azalea":85,"pale oak sapling":100}],
+["Name a mob that drops gunpowder",{creeper:10,ghast:15,witch:30,"wandering trader":100}],
+["Name a block found in an Ancient City",{sculk:10,"sculk sensor":15,"sculk shrieker":15,deepslate:15,"soul lantern":30,wool:30,"reinforced deepslate":60,chest:60,candle:85,ice:85,"calibrated sculk sensor":100}],
+["Name an enchantment for a trident",{loyalty:10,riptide:10,channeling:15,impaling:30,unbreaking:60,mending:85,"curse of vanishing":100}],
+["Name a mob that teleports",{enderman:10,shulker:30,"ender dragon":60,endermite:100}],
+["Name a crop you can farm on farmland",{wheat:10,carrot:10,potato:10,beetroot:15,pumpkin:30,melon:30,torchflower:85,"pitcher pod":100}],
+["Name a utility block with a crafting/workstation GUI",{"crafting table":10,furnace:10,anvil:15,"enchanting table":15,"brewing stand":30,grindstone:30,stonecutter:60,"smithing table":60,loom:85,"cartography table":85,"fletching table":100}],
+["Name a mob that is immune to fire and lava",{blaze:10,ghast:10,"magma cube":15,"zombified piglin":15,"wither skeleton":30,strider:30,zoglin:60,warden:85,"ender dragon":85,wither:100}],
+["Name a banner pattern item",{"creeper charge":10,"skull charge":15,"flower charge":30,thing:30,mojang:30,snout:60,globe:60,flow:85,guster:85,"bordure indented":100}],
+["Name a block that melts near a light source",{ice:10,snow:10,"snow block":15,"frosted ice":60,"top snow":85,"powder snow":100}],
+["Name a potion ingredient (excluding Nether Wart)",{"glowstone dust":10,redstone:10,sugar:15,"spider eye":15,"blaze powder":30,"ghast tear":30,"magma cream":60,"golden carrot":60,"glistering melon":85,"rabbit foot":85,pufferfish:85,"breeze rod":100}],
+["Name a mob that attacks villagers",{zombie:10,pillager:10,vindicator:15,ravager:30,evoker:30,husk:60,drowned:60,"zombie villager":85,zoglin:85,illusioner:100}],
+["Name a block found in a Nether Fortress",{"nether bricks":10,"nether brick fence":15,"nether wart":15,"soul sand":30,lava:30,spawner:60,chest:60,"nether brick stairs":85,"chiseled nether bricks":100}],
+["Name a boat variant in Minecraft",{"oak boat":10,"spruce boat":10,"birch boat":15,"jungle boat":15,"acacia boat":30,"dark oak boat":30,"cherry boat":60,"mangrove boat":60,"bamboo raft":85,"pale oak boat":100}],
+["Name a status effect that is harmful",{poison:10,wither:10,slowness:15,weakness:15,blindness:30,hunger:30,"mining fatigue":60,nausea:60,levitation:85,darkness:85,infested:100}],
+["Name an item you can put in a Composter",{seeds:10,wheat:10,apple:15,bread:15,leaves:30,sapling:30,"pumpkin pie":60,cake:60,kelp:85,cactus:85,"flowering azalea":100}]
+];
+const ADVS=[["dirty","🟫","Dirty Caves","92.4%","Dig up a common Dirt-tier (10 pt) answer."],["smart","🪨","Overthinker","64.8%","Land a tricky Stone 'Too Smart' (15 pt) answer."],["blue","💎","Shiny Blue Rocks","28.5%","Uncover a Diamond-tier (85 pt) answer."],["sea","🌊","Below Sea Level","19.2%","Reach Y 0 or deeper (350+ pts) in one run."],["vet","⭐","Bedrock Veteran","4.7%","Reach 1,000 Total XP across your games."],["spd","⚡","Speed Miner","3.4%","Finish an entire 7-prompt mine in under 20 seconds."],["lck","🍀","Deep Cut Explorer","1.9%","Find 3 or more Netherite answers in one game."],["snc","🏎️","Sonic Boom","0.6%","Score 300+ points in a single run in under 10 seconds!"],["dbr","🟪","Cover Me in Debris","0.3%","Get ALL 7 Netherite answers (700/700) in one game!"],["h3","🔥","[HARD] Nether Reflexes","8.1%","Score 300+ points in Hard Mode.",1],["hcl","🎯","[HARD] Flawless Precision","5.2%","Finish a Hard Mode run with 0 wrong guesses.",1],["hgm","💠","[HARD] Hardened Gem","2.4%","Mine a Diamond or Netherite block in Hard Mode.",1],["h5","🌋","[HARD] Nether Conqueror","1.1%","Score 500+ points in Hard Mode.",1],["h7","👑","[HARD] Unbreakable","0.1%","Score a perfect 700/700 in Hard Mode!",1]];
+let sv=JSON.parse(localStorage.getItem("btSave5"))||{xp:0,best:0,adv:[],streak:0,lastDaily:""},qs=[],ix=0,sc=0,nt=0,ms=0,cb=0,tm=25,tid,rtid,r0=0,md="normal";
+function pst(){localStorage.setItem("btSave5",JSON.stringify(sv));document.getElementById("s-xp").innerText=sv.xp;document.getElementById("s-bst").innerText=sv.best;document.getElementById("s-str").innerText=sv.streak+"🔥";document.getElementById("s-adv").innerText=document.getElementById("acnt").innerText=`${sv.adv.length}/${ADVS.length}`}
+function ulk(id){if(!sv.adv.includes(id)){sv.adv.push(id);pst();const a=ADVS.find(x=>x[0]===id);if(a){document.getElementById("tt").innerText=a[2];document.getElementById("tp").innerText=`Only ${a[3]} of players have this!`;const e=document.getElementById("toast");e.style.display="flex";bp(880,.25);setTimeout(()=>e.style.display="none",3800)}}}
+function upd(pts){const p=pts/700,y=Math.round(64-p*128);document.getElementById("rig").style.top=Math.min(82,2+p*80)+"%";let l="Grass",tk="ws",tn="🪵 Wood Shovel",ft="On the grass at Y 64! A Wood Shovel is all you need.";if(p>=.76){l="Deep Deepslate";tk="dp";tn="💎 Diamond Pickaxe";ft="Halfway through Deepslate! Steve upgraded to a Diamond Pickaxe!"}else if(p>=.625){l="Deepslate";tk="ip";tn="⬜ Iron Pickaxe";ft="Entered tough Deepslate below Y -16!"}else if(p>=.545){l="Lower Stone";tk="ip";tn="⬜ Iron Pickaxe";ft="8/10 through Stone—Steve forged an Iron Pickaxe!"}else if(p>=.36){l="Mid Stone";tk="sp";tn="🪨 Stone Pickaxe";ft="1/3 through Stone—Steve crafted a Stone Pickaxe!"}else if(p>=.227){l="Upper Stone";tk="wp";tn="🪵 Wood Pickaxe";ft="Hit solid Stone! Steve switched to a Wood Pickaxe."}else if(p>=.153){l="Deep Dirt";tk="is";tn="⬜ Iron Shovel";ft="Middle of Dirt—Steve upgraded to an Iron Shovel!"}else if(p>=.08){l="Dirt Layer";tk="ws";tn="🪵 Wood Shovel";ft="Digging through packed Dirt beneath the surface."}document.getElementById("yv").innerText=`Y ${y} · ${l}`;document.getElementById("tl").innerText=tn;document.getElementById("ftxt").innerText=ft;dStv(tk)}
+function dly(){let s=new Date().toDateString().split("").reduce((a,c)=>a+c.charCodeAt(0),101),p=[...DB];for(let i=p.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor((s/233280)*(i+1));[p[i],p[j]]=[p[j],p[i]]}return p.slice(0,7)}
+function go(m){md=m;qs=m==="daily"?dly():[...DB].sort(()=>Math.random()-.5).slice(0,7);ix=sc=nt=ms=cb=0;r0=performance.now();clearInterval(rtid);rtid=setInterval(()=>document.getElementById("rt").innerText=((performance.now()-r0)/1000).toFixed(1)+"s",100);const ml=document.getElementById("mlbl");ml.innerText={daily:"📅 DAILY DIG · "+new Date().toLocaleDateString(),normal:"▶ UNLIMITED · 50-PROMPT POOL",hard:"🔥 HARD MODE · 10S TIMER"}[m];ml.style.color=m==="hard"?"#ff6b6b":(m==="daily"?"#60a5fa":"#55ff55");document.getElementById("sc").innerText="0/700";document.getElementById("fb").innerText="";document.getElementById("combo").innerText="";document.getElementById("ina").classList.remove("hid");document.getElementById("ebtn").classList.add("hid");document.getElementById("hb").innerHTML=Array(7).fill(0).map((_,i)=>`<div class="slot" id="sl-${i}"></div>`).join("");upd(0);["s-scr","a-scr"].forEach(i=>document.getElementById(i).classList.add("hid"));document.getElementById("g-scr").classList.remove("hid");nxt()}
+function hm(){clearInterval(tid);clearInterval(rtid);pst();["g-scr","a-scr"].forEach(i=>document.getElementById(i).classList.add("hid"));document.getElementById("s-scr").classList.remove("hid")}
+function adv(o){document.getElementById("alst").innerHTML=ADVS.map(a=>{const n=sv.adv.includes(a[0]);return`<div class="acrd ${a[5]?"hrd":""} ${n?"on":""}"><span style="font-size:26px">${n?a[1]:"🔒"}</span><div style="flex:1"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><strong style="color:${n?(a[5]?"#ff6b6b":"#ffaa00"):"#ccc"}">${a[2]}</strong><span class="rar">${a[3]}</span></div><div style="font-size:12px;color:#999">${a[4]}</div></div></div>`}).join("");document.getElementById("s-scr").classList.toggle("hid",!!o);document.getElementById("a-scr").classList.toggle("hid",!o)}
+function tr(p){return p===100?["netherite","NETHERITE","#c084fc",980]:p===85?["diamond","Diamond","#4aeddf",780]:p===60?["gold","Gold","#f9d81c",620]:p===30?["iron","Iron","#fff",480]:p===15?["stone","Stone (Too Smart!)","#b5b5b5",360]:p===10?["dirt","Dirt","#b8845c",260]:["bedrock","Bedrock (Miss)","#ff5555",140]}
+function nxt(){if(ix>=7){clearInterval(tid);clearInterval(rtid);const el=(performance.now()-r0)/1000;document.getElementById("rt").innerText=el.toFixed(1)+"s";document.getElementById("prompt").innerText=`🎉 Final Score: ${sc}/700 (Y ${Math.round(64-(sc/700)*128)}) in ${el.toFixed(1)}s`;document.getElementById("combo").innerText="";document.getElementById("ina").classList.add("hid");document.getElementById("ebtn").classList.remove("hid");sv.xp+=sc;if(sc>sv.best)sv.best=sc;if(md==="daily"){const td=new Date().toDateString();if(sv.lastDaily!==td){sv.streak++;sv.lastDaily=td}}if(sc>=350)ulk("sea");if(sv.xp>=1000)ulk("vet");if(nt>=3)ulk("lck");if(nt===7)ulk("dbr");if(el<20)ulk("spd");if(el<10&&sc>=300)ulk("snc");if(md==="hard"){if(sc>=300)ulk("h3");if(ms===0)ulk("hcl");if(sc>=500)ulk("h5");if(sc===700)ulk("h7")}pst();return}document.getElementById("qn").innerText=ix+1;document.getElementById("prompt").innerText=qs[ix][0];document.getElementById("combo").innerText=cb>=2?`🔥 ${cb}x RARE ORE STREAK!`:"";const i=document.getElementById("gs");i.value="";i.focus();tm=md==="hard"?10:25;const te=document.getElementById("tm");te.innerText=tm+"s";te.classList.remove("urg");clearInterval(tid);tid=setInterval(()=>{tm--;te.innerText=tm+"s";if(tm<=4)te.classList.add("urg");if(tm<=0){ms++;cb=0;fin(0,"⏰ Time's up! 0 pts")}},1000)}
+function chk(){const r=document.getElementById("gs").value.toLowerCase().trim(),l=qs[ix][1],p=md==="hard"?l[r]:(l[r]||l[r.replace(/s$/,"")]);if(p){sc+=p;cb=p>=60?cb+1:0;document.getElementById("sc").innerText=`${sc}/700`;upd(sc);if(p===10)ulk("dirty");if(p===15)ulk("smart");if(p===85)ulk("blue");if(p===100)nt++;if(md==="hard"&&p>=85)ulk("hgm");fin(p,`⛏️ ${tr(p)[1]}! +${p} pts`)}else{ms++;cb=0;if(md==="hard"){tm=Math.max(1,tm-2);document.getElementById("tm").innerText=tm+"s"}const f=document.getElementById("fb");f.style.color="#ff5555";f.innerText=md==="hard"?"❌ Miss! -2 seconds!":"❌ Not on the list—keep guessing!";document.getElementById("gs").value="";bp(150,.1,"sawtooth")}}
+function fin(p,m){const t=tr(p),f=document.getElementById("fb"),nh=Object.keys(qs[ix][1]).find(k=>qs[ix][1][k]===100);f.style.color=t[2];f.innerText=p===100?`${m} (Deepest Cut!)`:`${m} · Netherite was: ${nh}`;bp(t[3],.16);const s=document.getElementById(`sl-${ix}`);s.innerHTML="";s.appendChild(bCvs(t[0],42));s.classList.add("pop");if(p>=60)brst(s,t[2]);setTimeout(()=>s.classList.remove("pop"),200);ix++;nxt()}
+document.getElementById("gs").addEventListener("keypress",e=>{if(e.key==="Enter")chk()});
+[["dirt","Dirt","10 pts","#b8845c"],["stone","Too Smart","15 pts","#b5b5b5"],["iron","Iron","30 pts","#fff"],["gold","Gold","60 pts","#f9d81c"],["diamond","Diamond","85 pts","#4aeddf"],["netherite","Netherite","100 pts","#c084fc"]].forEach(x=>{const d=document.createElement("div");d.className="litem";d.appendChild(bCvs(x[0],30));d.innerHTML+=`<div><strong style="color:${x[3]};display:block">${x[1]}</strong><span style="color:#999">${x[2]}</span></div>`;document.getElementById("leg").appendChild(d)});pst();
 </script>
 </body>
 </html>
