@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Block Trivia - Daily Dig</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #16181c;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .container {
+      background-color: #22252b;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      width: 90%;
+      max-width: 520px;
+      text-align: center;
+    }
+    h1 { margin-top: 0; color: #55ff55; font-size: 28px; }
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: #16181c;
+      padding: 10px 18px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: bold;
+    }
+    .prompt-box {
+      font-size: 20px;
+      font-weight: bold;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    input {
+      width: 65%;
+      padding: 12px;
+      font-size: 16px;
+      border: 2px solid #3a3f4b;
+      border-radius: 8px;
+      background: #16181c;
+      color: white;
+      outline: none;
+    }
+    input:focus { border-color: #55ff55; }
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      background-color: #55ff55;
+      color: #16181c;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-left: 6px;
+    }
+    button:hover { background-color: #44dd44; }
+    #feedback {
+      margin-top: 15px;
+      min-height: 24px;
+      font-weight: bold;
+    }
+    .grid-bar {
+      font-size: 26px;
+      letter-spacing: 4px;
+      margin: 15px 0;
+    }
+    #share-btn {
+      display: none;
+      margin: 15px auto 0;
+      background-color: #aa55ff;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>⛏️ Block Trivia</h1>
+  
+  <div class="stats">
+    <span>Prompt: <span id="q-num">1</span>/7</span>
+    <span>Time: <span id="timer">25</span>s</span>
+    <span>Score: <span id="score">0</span>/700</span>
+  </div>
+
+  <div class="prompt-box" id="prompt">Loading...</div>
+
+  <div id="input-area">
+    <input type="text" id="guess" placeholder="Type an answer..." autocomplete="off">
+    <button onclick="checkAnswer()">Dig</button>
+  </div>
+
+  <div id="feedback"></div>
+  <div class="grid-bar" id="emoji-grid">⬜⬜⬜⬜⬜⬜⬜</div>
+  <button id="share-btn" onclick="copyResults()">📋 Copy Results</button>
+</div>
+
+<script>
+  // Easy to edit! Just add answers inside the quotes with their point values:
+  // Dirt = 10, Too Clever = 15, Iron = 30, Gold = 60, Diamond = 85, Netherite = 100
+  const questions = [
+    {
+      prompt: "Name a mob that spawns naturally in the Nether",
+      answers: {
+        "zombie piglin": 10, "zombified piglin": 10, "ghast": 10, "blaze": 10, "piglin": 10,
+        "enderman": 15, "skeleton": 15,
+        "magma cube": 30, "hoglin": 30, "wither skeleton": 30,
+        "strider": 60, "piglin brute": 60,
+        "zoglin": 85,
+        "skeleton horseman": 100
+      }
+    },
+    {
+      prompt: "Name an item crafted using sticks",
+      answers: {
+        "torch": 10, "ladder": 10, "wooden pickaxe": 10, "sword": 10, "wooden sword": 10,
+        "sign": 15, "oak sign": 15, "bow": 15, "fishing rod": 15,
+        "fence": 30, "lever": 30, "campire": 30, "campfire": 30,
+        "armor stand": 60, "grindstone": 60, "lectern": 60,
+        "item frame": 85, "glow item frame": 85, "rail": 85,
+        "activator rail": 100
+      }
+    },
+    {
+      prompt: "Name a light-emitting block",
+      answers: {
+        "torch": 10, "glowstone": 10, "lantern": 10, "lava": 10,
+        "sea lantern": 15, "shroomlight": 15, "redstone lamp": 15,
+        "jack o lantern": 30, "beacon": 30, "campfire": 30, "soul torch": 30,
+        "end rod": 60, "froglight": 60, "ochre froglight": 60, "crying obsidian": 60,
+        "magma block": 85, "conduit": 85, "sculk catalyst": 85,
+        "calibrated sculk sensor": 100
+      }
+    },
+    {
+      prompt: "Name a food item that restores hunger",
+      answers: {
+        "apple": 10, "bread": 10, "steak": 10, "cooked beef": 10, "cooked porkchop": 10,
+        "golden apple": 15, "carrot": 15, "baked potato": 15,
+        "melon slice": 30, "cookie": 30, "pumpkin pie": 30, "cooked chicken": 30,
+        "suspicious stew": 60, "rabbit stew": 60, "honey bottle": 60,
+        "dried kelp": 85, "glow berries": 85, "chorus fruit": 85,
+        "enchanted golden apple": 100
+      }
+    },
+    {
+      prompt: "Name a biome found in the Overworld",
+      answers: {
+        "plains": 10, "forest": 10, "desert": 10, "jungle": 10, "taiga": 10,
+        "savanna": 15, "swamp": 15, "ocean": 15, "cherry grove": 15,
+        "badlands": 30, "mesa": 30, "mangrove swamp": 30, "dark forest": 30,
+        "mushroom fields": 60, "deep dark": 60, "ice spikes": 60,
+        "bamboo jungle": 85, "lush caves": 85, "dripstone caves": 85,
+        "modified jungle edge": 100
+      }
+    },
+    {
+      prompt: "Name a hostile mob that cannot burn in sunlight",
+      answers: {
+        "creeper": 10, "spider": 10, "enderman": 10, "witch": 10,
+        "slime": 15, "husk": 15, "pillager": 15,
+        "vindicator": 30, "evoker": 30, "ravager": 30, "guardian": 30,
+        "warden": 60, "breeze": 60, "silverfish": 60,
+        "endermite": 85, "shulker": 85, "vex": 85,
+        "elder guardian": 100
+      }
+    },
+    {
+      prompt: "Name an item found in End City chests",
+      answers: {
+        "diamond": 10, "iron ingot": 10, "gold ingot": 10, "emerald": 10,
+        "diamond sword": 15, "diamond pickaxe": 15, "saddle": 15,
+        "enchanted book": 30, "iron armor": 30, "diamond armor": 30,
+        "beetroot seeds": 60, "iron horse armor": 60, "gold horse armor": 60,
+        "diamond horse armor": 85, "obsidian": 85,
+        "spire armor trim": 100
+      }
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let timeLeft = 25;
+  let timerId;
+  let resultsGrid = ["⬜", "⬜", "⬜", "⬜", "⬜", "⬜", "⬜"];
+
+  function getEmojiAndTier(pts) {
+    if (pts === 100) return { emoji: "🟪", name: "NETHERITE" };
+    if (pts === 85) return { emoji: "🟦", name: "Diamond" };
+    if (pts === 60) return { emoji: "🟨", name: "Gold" };
+    if (pts === 30) return { emoji: "⬜", name: "Iron" };
+    if (pts === 15) return { emoji: "🟧", name: "Too Clever" };
+    if (pts === 10) return { emoji: "🟫", name: "Dirt" };
+    return { emoji: "⬛", name: "Miss" };
+  }
+
+  function loadQuestion() {
+    if (current >= questions.length) {
+      endGame();
+      return;
+    }
+    document.getElementById("q-num").innerText = current + 1;
+    document.getElementById("prompt").innerText = questions[current].prompt;
+    document.getElementById("guess").value = "";
+    document.getElementById("guess").focus();
+    timeLeft = 25;
+    document.getElementById("timer").innerText = timeLeft;
+
+    clearInterval(timerId);
+    timerId = setInterval(() => {
+      timeLeft--;
+      document.getElementById("timer").innerText = timeLeft;
+      if (timeLeft <= 0) {
+        recordResult(0, "⏰ Time's up! 0 pts");
+      }
+    }, 1000);
+  }
+
+  function checkAnswer() {
+    const rawInput = document.getElementById("guess").value;
+    const cleanInput = rawInput.toLowerCase().trim().replace(/s$/, ""); // basic plural forgiveness
+    const exactInput = rawInput.toLowerCase().trim();
+    
+    const ansList = questions[current].answers;
+    const points = ansList[exactInput] || ansList[cleanInput];
+
+    if (points) {
+      score += points;
+      document.getElementById("score").innerText = score;
+      const tier = getEmojiAndTier(points);
+      recordResult(points, `${tier.emoji} ${tier.name}! +${points} pts`);
+    } else {
+      const fb = document.getElementById("feedback");
+      fb.style.color = "#ff5555";
+      fb.innerText = "❌ Not on the list—keep guessing!";
+      document.getElementById("guess").value = "";
+    }
+  }
+
+  function recordResult(points, message) {
+    const fb = document.getElementById("feedback");
+    fb.style.color = points > 0 ? "#55ff55" : "#ff5555";
+    fb.innerText = message;
+
+    resultsGrid[current] = getEmojiAndTier(points).emoji;
+    document.getElementById("emoji-grid").innerText = resultsGrid.join("");
+
+    current++;
+    loadQuestion();
+  }
+
+  function endGame() {
+    clearInterval(timerId);
+    document.getElementById("prompt").innerText = `🎉 Final Score: ${score}/700`;
+    document.getElementById("input-area").style.display = "none";
+    document.getElementById("share-btn").style.display = "block";
+  }
+
+  function copyResults() {
+    const text = `Block Trivia ${score}/700\n${resultsGrid.join("")}\n${window.location.href}`;
+    navigator.clipboard.writeText(text);
+    document.getElementById("share-btn").innerText = "✅ Copied to Clipboard!";
+  }
+
+  document.getElementById("guess").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") checkAnswer();
+  });
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
