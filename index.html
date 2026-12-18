@@ -1,150 +1,583 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oreillion Bedrock</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:sans-serif;background:#0d0e11;color:#f5f5f5;padding:16px}
-.box{max-width:780px;margin:auto;background:#16181e;border:3px solid #2b303b;padding:20px}
-h1,h2{margin:0 0 10px;text-align:center}span{color:#55ff55}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0}
-.c{background:#101216;border:2px solid #282d38;padding:10px;text-align:center}
-.c small{display:block;color:#888;font-size:11px}button{padding:10px 14px;font-weight:800;background:#3c8527;color:#fff;border:2px solid #1b3d11;cursor:pointer}
-button:disabled{opacity:.4;cursor:not-allowed}.b2{background:#2563eb}.b3{background:#b91c1c}.b4{background:#d97706}.b5{background:#4b5262}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
-input{flex:1;padding:12px;font-size:16px;background:#0e1014;color:#fff;border:2px solid #282d38}
-.q{background:#101216;border:3px solid #353b47;padding:24px;text-align:center;font-size:20px;font-weight:800;margin:12px 0}
-.hid{display:none}.tag{display:inline-block;padding:2px 6px;margin:2px;background:#1e222b;border:1px solid #444;font-size:12px}
-.hid{display:none}.tag{display:inline-block;padding:2px 6px;margin:2px;background:#1e222b;border:1px solid #444;font-size:12px}
-.spl{display:inline-block;color:#ffff55;font-weight:900;font-size:13px;text-shadow:2px 2px 0 #3f3f00;transform:rotate(-12deg);animation:bnc .6s infinite alternate;margin-left:8px}
-@keyframes bnc{from{transform:rotate(-12deg) scale(1)}to{transform:rotate(-12deg) scale(1.12)}}
-</style></head><body><div class="box">
-<h1>MINE<span>ILLION</span> <span id="spl" class="spl"></span></h1>
-<p style="text-align:center;color:#55ff55;font-size:12px;margin:-4px 0 10px">⛏️ <b id="onl">14</b> Players Mining Now</p>
-<div id="m">
-  <div class="g"><div class="c"><small>XP</small><b id="xp">0</b></div><div class="c"><small>Best</small><b id="bst">0</b></div><div class="c"><small>Streak</small><b id="str">0</b></div><div class="c"><small>TNT Best</small><b id="tnt">0</b></div><div class="c"><small>Codex</small><b id="dsc">0%</b></div></div>
-  <div class="row"><button id="bd" class="b2" onclick="go('daily')">📅 Daily</button><button id="bdh" class="b3" onclick="go('dhard')">💀 Daily Hard</button><button onclick="go('norm')">▶ Unlimited</button><button class="b4" onclick="go('tnt')">💣 TNT Blitz</button><button class="b3" onclick="go('hard')">🔥 Hard</button></div>
-  <div class="row"><button class="b5" onclick="vw('cdx')">📖 Codex</button><button class="b5" onclick="vw('lb')">🏆 Daily Board</button><button class="b5" onclick="vw('st')">📊 Stats</button><button class="b5" onclick="vw('adv')">🎖️ Advancements</button></div>
-</div>
-<div id="p" class="hid">
-  <div class="g"><div class="c"><small>Prompt</small><b id="qn">1/7</b></div><div class="c"><small>Timer</small><b id="tm">25s</b></div><div class="c"><small>Score</small><b id="sc">0</b></div></div>
-  <div class="q" id="qt"></div>
-  <div class="row" id="ia"><input id="in" placeholder="Type your Minecraft answer..." onkeydown="if(event.key==='Enter')chk()"><button onclick="chk()">Dig</button></div>
-  <p id="fb" style="text-align:center;font-weight:800"></p>
-  <div class="row hid" id="eb"><button onclick="hm()">🏠 Menu</button></div>
-</div>
-<div id="sub" class="hid"><h2 id="stitle"></h2><div id="sbody"></div><div class="row"><button class="b5" onclick="hm()">⬅ Back</button></div></div>
-</div><script>
-const DB=[
-["Enter a biome that naturally generates in the Overworld","plains,forest,desert,taiga,swamp,ocean","badlands,cherry grove,mangrove swamp","deep dark,mushroom fields,ice spikes","eroded badlands","modified jungle edge"],
-["Enter an item or tool crafted using sticks","torch,ladder,sword,pickaxe,axe,bow,arrow","campfire,painting,lever","rail,powered rail","crossbow,armor stand,brush","copper torch"],
-["Enter a mob that naturally spawns in the Nether","ghast,blaze,piglin,enderman,magma cube","hoglin,wither skeleton","strider","piglin brute,zoglin","chicken"],
-["Enter a block that emits light","torch,glowstone,lantern,lava,sea lantern","shroomlight,campfire","beacon,soul lantern","froglight,end rod,crying obsidian","calibrated sculk sensor"],
-["Enter a food item that restores hunger","apple,bread,steak,carrot,baked potato","cookie,pumpkin pie,sweet berries","honey bottle,mushroom stew","rabbit stew,chorus fruit","enchanted golden apple"],
-["Enter a hostile mob that does not burn in sunlight","creeper,spider,enderman,witch,slime","husk,pillager,creaking","ravager,evoker,guardian","warden,breeze,shulker","elder guardian"],
-["Enter a boss or mini-boss mob","ender dragon,wither","warden","elder guardian","ravager,evoker","piglin brute"],
-["Enter an ore block that generates underground","coal ore,iron ore,gold ore,diamond ore","lapis ore,copper ore","emerald ore","nether quartz ore","ancient debris"],
-["Enter a passive mob you can breed","cow,pig,sheep,chicken,wolf","cat,horse,rabbit","bee,axolotl,goat,camel","turtle,armadillo,frog","sniffer"],
-["Enter a potion you can brew in a Brewing Stand","healing,swiftness,strength,regeneration","night vision,invisibility","poison,weakness,leaping","slow falling,turtle master","oozing"],
-["Enter an enchantment that can be applied to a sword","sharpness,unbreaking,mending,looting","smite,knockback","bane of arthropods","sweeping edge","curse of vanishing"],
-["Enter a structure that generates in the Overworld","village,mineshaft,desert temple","shipwreck,pillager outpost","ocean monument,woodland mansion","ancient city,trial chambers","jungle temple"],
-["Enter a music disc you can collect in Minecraft","cat,13,pigstep","otherside,stal","mall,chirp,blocks,mellohi","ward,wait,relic,creator","5"],
-["Enter a Villager profession","farmer,librarian,armorer,weaponsmith","cleric,butcher,fletcher","cartographer,fisherman","shepherd,leatherworker,mason","nitwit"],
-["Enter a Redstone component","redstone dust,lever,button,piston","repeater,comparator,observer","hopper,dropper,dispenser","target,sculk sensor","crafter"],
-["Enter a block that naturally generates in the End","end stone,obsidian","purpur block,end rod","chorus plant,chorus flower","end stone bricks,shulker box","dragon egg"],
-["Enter a biome found in the Nether","nether wastes","crimson forest,warped forest","soul sand valley","basalt deltas","hell"],
-["Enter a type of wood log or stem","oak,spruce,birch,jungle","acacia,dark oak,cherry","mangrove","crimson stem,warped stem,pale oak","bamboo block"],
-["Enter a block affected by gravity","sand,gravel","anvil","red sand,concrete powder","dragon egg,scaffolding","suspicious sand","suspicious gravel"],
-["Enter a flower that is 1 block tall","dandelion,poppy","blue orchid,allium","oxeye daisy,cornflower","lily of the valley,wither rose","open eyeblossom"],
-["Enter a mob that can spawn inside a Trial Chamber","breeze","bogged,zombie,skeleton","husk,stray","slime,cave spider,silverfish","baby zombie"],
-["Enter a dye color in Minecraft","red,blue,green,yellow,white,black","purple,pink,orange","cyan,lime","light blue,magenta,brown","light gray"],
-["Enter an enchantment for a bow","power","punch,flame","infinity,unbreaking","mending","curse of vanishing"],
-["Enter an item or block used as furnace fuel","coal,charcoal,oak planks","lava bucket,coal block","blaze rod","dried kelp block,bamboo,jukebox","dead bush"],
-["Enter a mob that can spawn wearing armor","zombie,skeleton","piglin,wither skeleton","husk,drowned","stray,bogged,zombified piglin","giant"],
-["Enter a Smithing Template Armor Trim","ward","silence,coast","dune,sentry","vex,wild,tide,snout,rib,eye,spire","wayfinder"],
-["Enter a non-mob entity in Minecraft","boat,minecart","arrow,item frame","painting,armor stand","ender pearl,fireball,end crystal","area effect cloud"],
-["Enter an aquatic mob","squid,cod,salmon","dolphin,guardian","pufferfish,tropical fish","glow squid,axolotl,elder guardian","tadpole"],
-["Enter a block that cannot be pushed by a piston","obsidian,bedrock","chest,furnace","spawner,beacon","enchanting table,crying obsidian","lodestone"],
-["Enter a weapon or tool that cannot be crafted","trident","mace","chainmail helmet,chainmail chestplate","bell,totem of undying,debug stick","command block"],
-["Enter a tree sapling or propagule","oak sapling,spruce sapling,birch sapling","jungle sapling,acacia sapling","dark oak sapling,cherry sapling","mangrove propagule,azalea","pale oak sapling"],
-["Enter a mob that drops gunpowder when killed","creeper","ghast","witch","blaze","wandering trader"],
-["Enter a block that generates in an Ancient City","sculk","sculk sensor,sculk shrieker,deepslate","soul lantern,wool","reinforced deepslate,chest,candle","calibrated sculk sensor"],
-["Enter an enchantment for a trident","loyalty,riptide","channeling","impaling","unbreaking,mending","curse of vanishing"],
-["Enter a mob or item that causes teleportation","enderman,ender pearl","shulker,chorus fruit","ender dragon","endermite,fox","wolf"],
-["Enter a crop you can grow on farmland","wheat,carrot,potato","beetroot","pumpkin,melon","torchflower","pitcher pod"],
-["Enter a workstation block with an interactive GUI","crafting table,furnace","anvil,enchanting table","brewing stand,grindstone","stonecutter,smithing table,loom","fletching table"],
-["Enter a mob immune to fire and lava damage","blaze,ghast","magma cube,zombified piglin","wither skeleton,strider","zoglin,warden,ender dragon","wither"],
-["Enter a banner pattern item","creeper charge","skull charge","flower charge,thing,mojang","snout,globe,flow,guster","bordure indented"],
-["Enter a block that melts near a light source","ice,snow","snow block","packed ice","frosted ice,top snow","powder snow"],
-["Enter a potion ingredient (excluding Nether Wart)","glowstone dust,redstone","sugar,spider eye","blaze powder,ghast tear","magma cream,golden carrot,pufferfish","breeze rod"],
-["Enter a mob that actively attacks villagers","zombie,pillager","vindicator","ravager,evoker","husk,drowned,zombie villager,zoglin","illusioner"],
-["Enter a block that generates in a Nether Fortress","nether bricks","nether brick fence,nether wart","soul sand,lava","spawner,chest,nether brick stairs","chiseled nether bricks"],
-["Enter a boat or raft variant","oak boat,spruce boat","birch boat,jungle boat","acacia boat,dark oak boat","cherry boat,mangrove boat,bamboo raft","pale oak boat"],
-["Enter a negative or harmful status effect","poison,wither","slowness,weakness","blindness,hunger","mining fatigue,nausea,levitation","infested"],
-["Enter an item you can compost in a Composter","seeds,wheat","apple,bread","leaves,sapling","pumpkin pie,cake,kelp,cactus","flowering azalea"],
-["Enter a mob that drops leather when killed","cow","horse,donkey","mule,llama","mooshroom,hoglin","trader llama"],
-["Enter a block or tool crafted with cobblestone","furnace,stone pickaxe,stone sword","lever,piston","dropper,dispenser,observer","brewing stand,mossy cobblestone","lodestone"],
-["Enter a mob that can swim or float in lava","strider","blaze","magma cube","ghast,zombified piglin","ender dragon"],
-["Enter an item used to tame a wild mob","bone,wheat,fish,cod,salmon","seeds,carrot","apple,golden apple","tropical fish,golden carrot","sweet berries"],
-["Enter a block found in an Ocean Monument","prismarine","prismarine bricks,dark prismarine,sea lantern","gold block","sponge,wet sponge","elder guardian"],
-["Enter a music disc found in Dungeon chests","cat,13","blocks","otherside","ward","mellohi"],
-["Enter a mob that drops string when killed","spider","cave spider","cat","strider,cobweb","trader llama"],
-["Enter a block that players can climb","ladder,vines","scaffolding","twisting vines,weeping vines","cave vines","glow lichen"],
-["Enter a status effect granted by a Beacon","speed,haste,strength","regeneration","resistance","jump boost","night vision"],
-["Enter a mob that drops slimeballs","slime","magma cube","frog","panda","baby panda"],
-["Enter an item crafted using Blaze Powder","eye of ender","magma cream","fire charge","brewing stand","strength potion"],
-["Enter a block that damages you when walked on","cactus,magma block","campfire","soul campfire","sweet berry bush,wither rose","stonecutter"],
-["Enter a mob that naturally spawns in the End","enderman","ender dragon","shulker","endermite","phantom"],
-["Enter a bucket variant in Minecraft","water bucket,lava bucket","milk bucket","powder snow bucket","axolotl bucket,tadpole bucket,pufferfish bucket","tropical fish bucket"],
-["Enter a mob that can pick up dropped items","zombie,skeleton","piglin,drowned","husk,stray","villager,fox,allay","dolphin"],
-["Enter a block that emits a Redstone signal","lever,button,pressure plate","redstone block,redstone torch","observer,daylight detector","tripwire hook,target,trapped chest,lectern","calibrated sculk sensor"],
-["Enter a natural stone or rock variant","stone,cobblestone","granite,diorite,andesite","deepslate,tuff","calcite,dripstone block,blackstone,basalt","smooth basalt"],
-["Enter a flower that grows 2 blocks tall","sunflower,rose bush","lilac,peony","tall grass","rose","pitcher plant"],
-["Enter a mob or vehicle that players can ride","horse,pig","donkey,mule","strider,camel","boat,minecart,skeleton horse","llama"],
-["Enter a food item that inflicts or grants a status effect","golden apple,enchanted golden apple","rotten flesh,spider eye","pufferfish,poisonous potato","raw chicken,suspicious stew,honey bottle","chorus fruit"],
-["Enter a block that generates in a Bastion Remnant","blackstone,gilded blackstone","gold block,magma block","glowstone,crying obsidian","ancient debris,chest,respawn anchor","chiseled polished blackstone"],
-["Enter an enchantment for a pickaxe","efficiency,unbreaking","fortune,silk touch","mending","vanishing","curse of vanishing"],
-["Enter a mob that spawns during a Village Raid","pillager,vindicator","ravager,evoker","witch","vex","illusioner"],
-["Enter a type of glass or stained glass","glass,glass pane","tinted glass","white stained glass,black stained glass","red stained glass,blue stained glass,cyan stained glass","magenta stained glass"],
-["Enter a block that requires Silk Touch to drop itself","glass,ice","grass block,mycelium","podzol,bookshelf","ender chest,bee nest,budding amethyst","sculk shrieker"],
-["Enter a mob that stays neutral until provoked","enderman,zombie piglin","wolf,bee","iron golem,spider","llama,panda,polar bear,dolphin","goat"],
-["Enter an item found inside Desert Temple chests","gold ingot,iron ingot","diamond,emerald","gunpowder,rotten flesh","saddle,enchanted book,golden apple","dune armor trim"],
-["Enter a type of live or dead coral block","tube coral block,brain coral block","bubble coral block,fire coral block","horn coral block","dead tube coral block,dead brain coral block","dead horn coral block"],
-["Enter a mob capable of flying or gliding","bat,parrot","bee,ghast","blaze,phantom","ender dragon,wither,allay,breeze","vex"],
-["Enter a block crafted using Copper Ingots","copper block,lightning rod","spyglass,brush","copper bulb,copper grate","copper door,copper trapdoor,chiseled copper","waxed copper block"],
-["Enter an enchantment for a helmet","protection,unbreaking","respiration,aqua affinity","mending,thorns","fire protection,blast protection,projectile protection","curse of binding"],
-["Enter a mob that drops feathers when killed","chicken","parrot","zombie","fox","baby chicken"],
-["Enter a block that naturally generates in a Village","cobblestone,oak planks","hay bale,bed","bell,composter","lectern,blast furnace,smoker,cartography table","lodestone"],
-["Enter an ore or raw item smelted into an ingot","iron ore,gold ore","copper ore,raw iron","raw gold,raw copper","ancient debris,deepslate iron ore,deepslate gold ore","nether gold ore"],
-["Enter a mob that takes damage from water or rain","enderman,blaze","snow golem","strider","magma cube","axolotl"],
-["Enter a mob that takes zero fall damage","chicken,cat","bat,parrot","bee,ghast,blaze","iron golem,snow golem,magma cube","allay"],
-["Enter a block that can store items inside it","chest,trapped chest","barrel,shulker box","ender chest,hopper","dropper,dispenser,furnace,brewing stand","chiseled bookshelf"],
-["Enter an enchantment for a crossbow","quick charge,multishot","piercing","unbreaking","mending","curse of vanishing"],
-["Enter a mob that drops bones or bone meal","skeleton,wither skeleton","stray,bogged","fish,cod","salmon,pufferfish,tropical fish","skeleton horse"],
-["Enter a block that generates in a Stronghold","stone bricks,mossy stone bricks","cracked stone bricks,iron bars","end portal frame,bookshelf","oak planks,torch,silverfish block","infested stone bricks"],
-["Enter an item used to breed passive animals","wheat,carrot","potato,beetroot","seeds,wheat seeds","dandelion,golden apple,golden carrot,seagrass","sweet berries"],
-["Enter a mob that spawns in Snowy Plains","stray,rabbit","polar bear","skeleton,zombie","creeper,spider,enderman","snow golem"],
-["Enter a type of terracotta or glazed terracotta","terracotta,white terracotta","red terracotta,yellow terracotta","orange terracotta,brown terracotta","light gray terracotta,magenta glazed terracotta","cyan glazed terracotta"],
-["Enter a block that emits visible particles","torch,campfire","soul campfire,soul torch","enchanting table,end rod","beacon,spawner,sculk shrieker","spore blossom"],
-["Enter an item found inside Shipwreck chests","iron ingot,gold ingot","emerald,diamond","coal,wheat,potato","gunpowder,tnt,moss block","coast armor trim"],
-["Enter a mob you can capture in a Water Bucket","axolotl,tadpole","cod,salmon","pufferfish,tropical fish","fish","squid"],
-["Enter a block that generates in a Woodland Mansion","dark oak planks,cobblestone","bookshelf,wool","carpet,torch","obsidian,diamond block,emerald block","carved pumpkin"],
-["Enter an enchantment for a fishing rod","luck of the sea,lure","unbreaking","mending","vanishing","curse of vanishing"],
-["Enter a mob that drops arrows when killed","skeleton,stray","bogged","pillager","skeleton horse","piglin"],
-["Enter an item a Villager can pick up","bread,wheat","carrot,potato","beetroot,wheat seeds","beetroot seeds","torchflower seeds"],
-["Enter a block that naturally generates in the Nether","netherrack,soul sand","quartz ore,glowstone","crimson nylium,warped nylium","basalt,blackstone,ancient debris","crying obsidian"],
-["Enter a block that drops a different item without Silk Touch","stone,diamond ore,emerald ore,deepslate emerald ore","deepslate diamond ore,redstone ore,iron ore,deepslate iron ore","lapis ore,coal ore","deepslate coal ore,glowstone,sea lantern,bookshelf","melon"],
-["Enter a mob that drops a Music Disc when shot by a Skeleton","creeper","zombie","skeleton","spider","witch"]
-],PTS=[10,15,30,60,85,100],Q=DB.map(([q,...t])=>{let a={};t.forEach((s,i)=>s.split(",").forEach(k=>a[k]=PTS[i]));return[q,a]});
-let sv=JSON.parse(localStorage.getItem("btMini"))||{xp:0,bst:0,tnt:0,str:0,ld:"",ldh:"",f:{},lb:[],adv:[],g:0,c:0,w:0};
-let md,qs,ix,sc,tm,ti;const td=()=>new Date().toDateString(),$=id=>document.getElementById(id);
-function pst(){localStorage.setItem("btMini",JSON.stringify(sv));$("xp").innerText=sv.xp;$("bst").innerText=sv.bst;$("tnt").innerText=sv.tnt;$("str").innerText=sv.str+"🔥";let t=0,g=0;Q.forEach(([q,a])=>{t+=Object.keys(a).length;g+=(sv.f[q]||[]).length});$("dsc").innerText=Math.round(g/t*100)+"%";$("bd").disabled=sv.ld===td();$("bdh").disabled=sv.ldh===td()}
-function hm(){clearInterval(ti);["p","sub"].forEach(x=>$(x).classList.add("hid"));$("m").classList.remove("hid");pst()}
-function go(m){md=m;qs=[...Q].sort(()=>Math.random()-.5);if(m!=="tnt")qs=qs.slice(0,7);ix=sc=0;$("m").classList.add("hid");$("p").classList.remove("hid");$("ia").classList.remove("hid");$("eb").classList.add("hid");$("fb").innerText="";if(m==="tnt"){tm=60;ti=setInterval(()=>{$("tm").innerText=--tm+"s";if(tm<=0)end()},1000)}nxt()}
-function nxt(){if(md!=="tnt"&&ix>=7)return end();if(ix>=qs.length)qs.push(...Q);$("qn").innerText=md==="tnt"?ix+1:`${ix+1}/7`;$("qt").innerText=qs[ix][0];$("in").value="";$("in").focus();if(md!=="tnt"){tm=md.includes("hard")?10:25;$("tm").innerText=tm+"s";clearInterval(ti);ti=setInterval(()=>{$("tm").innerText=--tm+"s";if(tm<=0){ix++;nxt()}},1000)}}
-function ld(a,b){let m=[];for(let i=0;i<=a.length;i++)m[i]=[i];for(let j=0;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]!==b[j-1]));return m[a.length][b.length]}
-function norm(s){return s.toLowerCase().trim().replace(/grey/g,"gray").replace(/^block of (.+)$/,"$1 block").replace(/^potion of /,"")}
-function chk(){let r=norm($("in").value),s=r.replace(/s$/,""),c=s.replace(/^(white|orange|magenta|light blue|yellow|lime|pink|gray|light gray|cyan|purple|blue|brown|green|red|black) (glazed )?/,""),l=qs[ix][1],f=w=>ld(r,w)<=Math.min(3,Math.floor(w.length/2))||ld(s,w)<=Math.min(3,Math.floor(w.length/2))||(c!==s&&ld(c,w)<=Math.min(2,Math.floor(w.length/2))),k=l[r]?r:l[s]?s:l[c]?c:Object.keys(l).find(f)||"";if(k){let p=l[k];sc+=p;sv.c++;sv.f[qs[ix][0]]=[...new Set([...(sv.f[qs[ix][0]]||[]),k])];$("sc").innerText=sc;$("fb").innerText=`⛏️ +${p} pts (${k})!`;if(p>=60&&!sv.adv.includes("Gold Rush"))sv.adv.push("Gold Rush");if(p===100&&!sv.adv.includes("Debris!"))sv.adv.push("Debris!");ix++;nxt()}else{sv.w++;if(md.includes("hard"))tm=Math.max(1,tm-2);$("fb").innerText="❌ Try again!";$("in").value=""}}
-function end(){clearInterval(ti);$("ia").classList.add("hid");$("eb").classList.remove("hid");$("qt").innerText=`Final Score: ${sc}`;sv.xp+=sc;sv.g++;if(md==="tnt"){if(sc>sv.tnt)sv.tnt=sc}else{if(sc>sv.bst)sv.bst=sc;if(md==="norm"&&sc===0&&!sv.adv.includes("huh?"))sv.adv.push("huh?");if(md==="daily"||md==="dhard"){if(md==="daily")sv.ld=td();else sv.ldh=td();sv.str++;sv.lb.push({sc,md,dt:td()})}}pst()}
-function vw(w){$("m").classList.add("hid");$("sub").classList.remove("hid");$("stitle").innerText={cdx:"📖 Codex",lb:"🏆 Daily Board",st:"📊 Stats",adv:"🎖️ Advancements"}[w];$("sbody").innerHTML=w==="cdx"?Q.map(([q,a])=>`<p><b>${q}:</b> ${Object.keys(a).map(k=>(sv.f[q]||[]).includes(k)?`<span class="tag">${k} (${a[k]})</span>`:`<span class="tag">???</span>`).join("")}</p>`).join(""):w==="lb"?(sv.lb.filter(x=>x.dt===td()).sort((a,b)=>b.sc-a.sc).map((x,i)=>`<p>#${i+1} [${x.md}] — <b>${x.sc} pts</b></p>`).join("")||"No daily runs yet!"):w==="st"?`<p>Games: ${sv.g} | Correct: ${sv.c} | Wrong: ${sv.w} | XP: ${sv.xp}</p>`:(sv.adv.map(a=>`<span class="tag">🏆 ${a}</span>`).join("")||"None unlocked yet!");}
-const SPL=["Thanks, Krillion!","100 Prompts!","How far down?","Spent 2 days for the first version!","Minerillion Inspired!","Supercalifragilisticexpialidociouspneumonoultramicroscopicsilicovolcanoconiosis!"];
-$("spl").innerText=SPL[Math.floor(Math.random()*SPL.length)];
-let onl=12+Math.floor(Math.random()*15);$("onl").innerText=onl;
-setInterval(()=>{onl=Math.max(5,onl+(Math.random()>.5?1:-1));$("onl").innerText=onl},4000);
-pst();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ORELLION — Rare-Answer Mining Trivia</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #181c24;
+      --border: #2a313d;
+      --text: #eef2f7;
+      --muted: #8b95a5;
+      --accent: #38bdf8;
+      --common: #94a3b8;
+      --uncommon: #4ade80;
+      --rare: #38bdf8;
+      --epic: #c084fc;
+      --legendary: #fbbf24;
+      --orellion: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      padding: 16px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      font-size: 1.6rem;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #38bdf8, #c084fc, #f43f5e);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+
+    .stats-bar { display: flex; gap: 18px; text-align: right; }
+    .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 1.15rem; font-weight: 700; }
+
+    .game-layout {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .game-layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .prompt-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #0b0d10;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.1s linear, background-color 0.3s;
+    }
+
+    .prompt-box {
+      background: #11141a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px 18px;
+      text-align: center;
+    }
+    .prompt-box h2 { font-size: 1.35rem; line-height: 1.4; }
+
+    .input-row { display: flex; gap: 10px; }
+    input[type="text"] {
+      flex: 1;
+      background: #0b0d10;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+
+    button {
+      background: var(--accent);
+      color: #081018;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.98); }
+    button.secondary { background: #262d3a; color: var(--text); }
+
+    .feedback {
+      min-height: 24px;
+      font-size: 0.92rem;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #11141a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border-left: 4px solid var(--muted);
+      font-size: 0.88rem;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #090d14;
+      text-transform: uppercase;
+    }
+
+    /* Shaft Visualization */
+    .shaft-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .shaft-title { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); text-align: center; font-weight: 700; }
+    .shaft {
+      position: relative;
+      height: 340px;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+    }
+    .layer {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: rgba(255,255,255,0.75);
+      border-bottom: 1px dashed rgba(255,255,255,0.1);
+    }
+    .l-topsoil { background: #3f2e21; }
+    .l-stone { background: #374151; }
+    .l-iron { background: #1e3a5f; }
+    .l-crystal { background: #3b1d5e; }
+    .l-magma { background: #5c1d24; }
+    .l-bedrock { background: #090a0d; color: #f43f5e; }
+
+    .drill-marker {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0%;
+      height: 4px;
+      background: #fbbf24;
+      box-shadow: 0 0 10px #fbbf24;
+      transition: top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drill-label {
+      position: absolute;
+      right: 6px;
+      top: -18px;
+      background: #fbbf24;
+      color: #000;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .hidden { display: none !important; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+    .summary-box {
+      background: #11141a;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>ORELLION</h1>
+        <p>Dig deeper with rarer answers • 7 Prompts per Run</p>
+      </div>
+      <div class="stats-bar">
+        <div>
+          <div class="stat-label">Depth</div>
+          <div class="stat-val" id="depthDisplay">0m</div>
+        </div>
+        <div>
+          <div class="stat-label">Best</div>
+          <div class="stat-val" id="bestDisplay">0m</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="game-layout">
+      <!-- Main Play Area -->
+      <div class="card" id="playCard">
+        <div class="prompt-meta">
+          <span id="roundCounter">Prompt 1 / 7</span>
+          <span id="timerText">20.0s</span>
+        </div>
+        <div class="timer-bar-bg">
+          <div class="timer-bar-fill" id="timerBar"></div>
+        </div>
+
+        <div class="prompt-box">
+          <h2 id="promptQuestion">Loading prompt...</h2>
+        </div>
+
+        <form class="input-row" id="answerForm" autocomplete="off">
+          <input type="text" id="answerInput" placeholder="Type a valid answer (rarer = deeper)..." autofocus />
+          <button type="submit">DIG</button>
+        </form>
+
+        <div class="feedback" id="feedbackText"></div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+
+      <!-- End of Run Summary -->
+      <div class="card hidden" id="summaryCard">
+        <h2 style="text-align:center;">Excavation Complete!</h2>
+        <div class="summary-grid">
+          <div class="summary-box">
+            <div class="stat-label">Final Depth</div>
+            <div class="stat-val" id="finalDepth">0m</div>
+          </div>
+          <div class="summary-box">
+            <div class="stat-label">Rank</div>
+            <div class="stat-val" id="finalRank">Pebble</div>
+          </div>
+          <div class="summary-box">
+            <div class="stat-label">Rarest Find</div>
+            <div class="stat-val" id="rarestFind">-</div>
+          </div>
+        </div>
+        <div class="history-list" id="summaryHistory"></div>
+        <div style="display:flex; gap:10px; justify-content:center;">
+          <button id="shareBtn" class="secondary">Copy Result</button>
+          <button id="playAgainBtn">Dig Again (Unlimited)</button>
+        </div>
+      </div>
+
+      <!-- Depth Shaft -->
+      <div class="shaft-panel">
+        <div class="shaft-title">Mine Shaft</div>
+        <div class="shaft">
+          <div class="layer l-topsoil">TOPSOIL (0m)</div>
+          <div class="layer l-stone">COBBLESTONE</div>
+          <div class="layer l-iron">IRON VEIN</div>
+          <div class="layer l-crystal">AMETHYST SEAM</div>
+          <div class="layer l-magma">MAGMA CORE</div>
+          <div class="layer l-bedrock">BEDROCK (700m)</div>
+          <div class="drill-marker" id="drillMarker">
+            <span class="drill-label" id="drillLabel">0m</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Rarity tiers: 1 = Common (15m), 2 = Uncommon (35m), 3 = Rare (60m), 4 = Mythic (85m), 5 = One in an Orellion (100m)
+    const TIERS = {
+      1: { name: "Topsoil", depth: 15, color: "var(--common)" },
+      2: { name: "Copper", depth: 35, color: "var(--uncommon)" },
+      3: { name: "Cobalt", depth: 60, color: "var(--rare)" },
+      4: { name: "Mythril", depth: 85, color: "var(--epic)" },
+      5: { name: "One in an Orellion", depth: 100, color: "var(--orellion)" }
+    };
+
+    // Prompt Bank (Add as many prompts and answers as you want!)
+    const PROMPT_BANK = [
+      {
+        q: "Name a real chemical element on the Periodic Table",
+        answers: {
+          "oxygen": 1, "gold": 1, "iron": 1, "carbon": 1, "hydrogen": 1, "helium": 1, "silver": 1,
+          "copper": 2, "neon": 2, "titanium": 2, "uranium": 2, "mercury": 2, "zinc": 2, "nickel": 2,
+          "cobalt": 3, "bismuth": 3, "tungsten": 3, "xenon": 3, "gallium": 3, "radon": 3, "arsenic": 3,
+          "osmium": 4, "iridium": 4, "ytterbium": 4, "promethium": 4, "astatine": 4, "tellurium": 4,
+          "oganesson": 5, "praseodymium": 5, "moscovium": 5, "tennessine": 5, "francium": 5
+        }
+      },
+      {
+        q: "Name a country in Europe",
+        answers: {
+          "france": 1, "spain": 1, "italy": 1, "germany": 1, "united kingdom": 1, "uk": 1, "portugal": 1,
+          "greece": 2, "sweden": 2, "norway": 2, "poland": 2, "ireland": 2, "netherlands": 2, "switzerland": 2,
+          "croatia": 3, "iceland": 3, "finland": 3, "hungary": 3, "czechia": 3, "romania": 3, "belgium": 3,
+          "estonia": 4, "latvia": 4, "lithuania": 4, "slovenia": 4, "slovakia": 4, "albania": 4, "malta": 4,
+          "liechtenstein": 5, "san marino": 5, "andorra": 5, "moldova": 5, "montenegro": 5
+        }
+      },
+      {
+        q: "Name a planet or dwarf planet in our Solar System",
+        answers: {
+          "earth": 1, "mars": 1, "jupiter": 1, "saturn": 1, "venus": 1,
+          "mercury": 2, "uranus": 2, "neptune": 2,
+          "pluto": 3,
+          "ceres": 4, "eris": 4,
+          "makemake": 5, "haumea": 5, "sedna": 5
+        }
+      },
+      {
+        q: "Name a gemstone or precious mineral",
+        answers: {
+          "diamond": 1, "ruby": 1, "emerald": 1, "sapphire": 1,
+          "amethyst": 2, "opal": 2, "topaz": 2, "pearl": 2, "jade": 2, "quartz": 2,
+          "onyx": 3, "garnet": 3, "turquoise": 3, "peridot": 3, "aquamarine": 3, "obsidian": 3,
+          "lapis lazuli": 4, "malachite": 4, "moonstone": 4, "citrine": 4, "tourmaline": 4,
+          "alexandrite": 5, "tanzanite": 5, "painite": 5, "benitoite": 5, "kyanite": 5
+        }
+      },
+      {
+        q: "Name a programming language",
+        answers: {
+          "python": 1, "javascript": 1, "java": 1, "html": 1, "c++": 1, "c#": 1,
+          "c": 2, "php": 2, "ruby": 2, "swift": 2, "typescript": 2, "sql": 2, "go": 2,
+          "rust": 3, "kotlin": 3, "r": 3, "lua": 3, "perl": 3, "dart": 3, "scala": 3,
+          "haskell": 4, "elixir": 4, "clojure": 4, "fortran": 4, "cobol": 4, "assembly": 4,
+          "zig": 5, "brainfuck": 5, "erlang": 5, "ocaml": 5, "ada": 5
+        }
+      },
+      {
+        q: "Name a big cat or wild feline species",
+        answers: {
+          "lion": 1, "tiger": 1, "cheetah": 1, "leopard": 1, "jaguar": 1,
+          "cougar": 2, "puma": 2, "mountain lion": 2, "panther": 2, "lynx": 2, "bobcat": 2,
+          "snow leopard": 3, "ocelot": 3, "caracal": 3, "serval": 3,
+          "clouded leopard": 4, "margay": 4, "jaguarundi": 4, "sand cat": 4,
+          "pallas cat": 5, "manul": 5, "oncilla": 5, "kodkod": 5, "fishing cat": 5
+        }
+      },
+      {
+        q: "Name a musical instrument",
+        answers: {
+          "guitar": 1, "piano": 1, "drums": 1, "violin": 1, "flute": 1, "trumpet": 1,
+          "saxophone": 2, "cello": 2, "clarinet": 2, "trombone": 2, "ukulele": 2, "harp": 2,
+          "banjo": 3, "accordion": 3, "tuba": 3, "oboe": 3, "mandolin": 3, "xylophone": 3,
+          "harpsichord": 4, "bassoon": 4, "sitar": 4, "bagpipes": 4, "marimba": 4,
+          "theremin": 5, "hurdy gurdy": 5, "kalimba": 5, "dulcimer": 5, "didgeridoo": 5
+        }
+      }
+    ];
+
+    const TIME_LIMIT = 20;
+    let prompts = [];
+    let currentIdx = 0;
+    let totalDepth = 0;
+    let bestDepth = Number(localStorage.getItem("orellion_best") || 0);
+    let timeLeft = TIME_LIMIT;
+    let timerInterval = null;
+    let runHistory = [];
+
+    const depthDisplay = document.getElementById("depthDisplay");
+    const bestDisplay = document.getElementById("bestDisplay");
+    const roundCounter = document.getElementById("roundCounter");
+    const timerText = document.getElementById("timerText");
+    const timerBar = document.getElementById("timerBar");
+    const promptQuestion = document.getElementById("promptQuestion");
+    const answerForm = document.getElementById("answerForm");
+    const answerInput = document.getElementById("answerInput");
+    const feedbackText = document.getElementById("feedbackText");
+    const historyList = document.getElementById("historyList");
+    const drillMarker = document.getElementById("drillMarker");
+    const drillLabel = document.getElementById("drillLabel");
+
+    bestDisplay.textContent = `${bestDepth}m`;
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function startGame() {
+      prompts = shuffle(PROMPT_BANK).slice(0, 7);
+      currentIdx = 0;
+      totalDepth = 0;
+      runHistory = [];
+      historyList.innerHTML = "";
+      document.getElementById("playCard").classList.remove("hidden");
+      document.getElementById("summaryCard").classList.add("hidden");
+      updateDepthUI();
+      loadPrompt();
+    }
+
+    function loadPrompt() {
+      if (currentIdx >= prompts.length) {
+        endGame();
+        return;
+      }
+      const current = prompts[currentIdx];
+      roundCounter.textContent = `Prompt ${currentIdx + 1} / ${prompts.length}`;
+      promptQuestion.textContent = current.q;
+      answerInput.value = "";
+      feedbackText.textContent = "";
+      answerInput.focus();
+
+      timeLeft = TIME_LIMIT;
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        timeLeft -= 0.1;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          clearInterval(timerInterval);
+          recordResult("(Time Out)", 0, "Missed", "#ef4444");
+        }
+        timerText.textContent = `${timeLeft.toFixed(1)}s`;
+        const pct = (timeLeft / TIME_LIMIT) * 100;
+        timerBar.style.width = `${pct}%`;
+        timerBar.style.backgroundColor = pct < 25 ? "#f43f5e" : "var(--accent)";
+      }, 100);
+    }
+
+    answerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const raw = answerInput.value.trim();
+      if (!raw) return;
+
+      const normalized = raw.toLowerCase();
+      const validAnswers = prompts[currentIdx].answers;
+
+      if (validAnswers[normalized]) {
+        clearInterval(timerInterval);
+        const tierNum = validAnswers[normalized];
+        const tier = TIERS[tierNum];
+        recordResult(raw, tier.depth, tier.name, tier.color, tierNum);
+      } else {
+        feedbackText.style.color = "#f87171";
+        feedbackText.textContent = `"${raw}" isn't in the ore vein — try another!`;
+        answerInput.select();
+      }
+    });
+
+    function recordResult(answer, dug, tierName, color, tierNum = 0) {
+      totalDepth += dug;
+      runHistory.push({ prompt: prompts[currentIdx].q, answer, dug, tierName, color, tierNum });
+      updateDepthUI();
+
+      const item = document.createElement("div");
+      item.className = "history-item";
+      item.style.borderLeftColor = color;
+      item.innerHTML = `
+        <span><strong>${answer}</strong> (+${dug}m)</span>
+        <span class="badge" style="background:${color}">${tierName}</span>
+      `;
+      historyList.prepend(item);
+
+      currentIdx++;
+      setTimeout(loadPrompt, 450);
+    }
+
+    function updateDepthUI() {
+      depthDisplay.textContent = `${totalDepth}m`;
+      drillLabel.textContent = `${totalDepth}m`;
+      const pct = Math.min((totalDepth / 700) * 100, 98);
+      drillMarker.style.top = `${pct}%`;
+
+      if (totalDepth > bestDepth) {
+        bestDepth = totalDepth;
+        localStorage.setItem("orellion_best", bestDepth);
+        bestDisplay.textContent = `${bestDepth}m`;
+      }
+    }
+
+    function getRank(depth) {
+      if (depth >= 600) return "Bedrock Legend";
+      if (depth >= 450) return "Diamond Driller";
+      if (depth >= 300) return "Deep Miner";
+      if (depth >= 150) return "Prospector";
+      return "Surface Digger";
+    }
+
+    function endGame() {
+      document.getElementById("playCard").classList.add("hidden");
+      document.getElementById("summaryCard").classList.remove("hidden");
+
+      document.getElementById("finalDepth").textContent = `${totalDepth}m`;
+      document.getElementById("finalRank").textContent = getRank(totalDepth);
+
+      const bestFind = runHistory.reduce((best, cur) => (cur.tierNum > best.tierNum ? cur : best), { tierNum: 0, answer: "None" });
+      document.getElementById("rarestFind").textContent = bestFind.answer;
+
+      const summaryHistory = document.getElementById("summaryHistory");
+      summaryHistory.innerHTML = "";
+      runHistory.forEach((entry) => {
+        const div = document.createElement("div");
+        div.className = "history-item";
+        div.style.borderLeftColor = entry.color;
+        div.innerHTML = `
+          <div>
+            <div style="font-size:0.75rem;color:var(--muted)">${entry.prompt}</div>
+            <strong>${entry.answer}</strong> (+${entry.dug}m)
+          </div>
+          <span class="badge" style="background:${entry.color}">${entry.tierName}</span>
+        `;
+        summaryHistory.appendChild(div);
+      });
+    }
+
+    document.getElementById("playAgainBtn").addEventListener("click", startGame);
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      const blocks = runHistory.map(r => r.tierNum >= 5 ? "🟥" : r.tierNum === 4 ? "🟪" : r.tierNum === 3 ? "🟦" : r.tierNum === 2 ? "🟩" : r.tierNum === 1 ? "⬜" : "⬛").join("");
+      const text = `ORELLION ⛏️ ${totalDepth}m (${getRank(totalDepth)})\n${blocks}`;
+      navigator.clipboard.writeText(text);
+      document.getElementById("shareBtn").textContent = "Copied!";
+      setTimeout(() => (document.getElementById("shareBtn").textContent = "Copy Result"), 1500);
+    });
+
+    startGame();
+  </script>
+</body>
+</html>
