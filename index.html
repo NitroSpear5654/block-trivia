@@ -3,21 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ORELLION — Rare-Answer Mining Trivia</title>
+  <title>ORELLION — Minecraft Rare-Answer Trivia</title>
   <style>
     :root {
-      --bg: #0f1115;
-      --panel: #181c24;
-      --border: #2a313d;
-      --text: #eef2f7;
-      --muted: #8b95a5;
-      --accent: #38bdf8;
-      --common: #94a3b8;
-      --uncommon: #4ade80;
-      --rare: #38bdf8;
-      --epic: #c084fc;
-      --legendary: #fbbf24;
-      --orellion: #f43f5e;
+      --bg: #0d1015;
+      --panel: #161b24;
+      --border: #2a3342;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #4ade80;
+      /* 7 Ore Tier Colors */
+      --t-dirt: #9a6b43;
+      --t-stone: #94a3b8;
+      --t-coal: #475569;
+      --t-iron: #e2e8f0;
+      --t-gold: #facc15;
+      --t-diamond: #22d3ee;
+      --t-netherite: #a855f7;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -32,7 +34,7 @@
 
     .container {
       width: 100%;
-      max-width: 760px;
+      max-width: 820px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -49,25 +51,56 @@
     }
 
     .brand h1 {
-      font-size: 1.6rem;
+      font-size: 1.7rem;
       letter-spacing: 2px;
-      background: linear-gradient(90deg, #38bdf8, #c084fc, #f43f5e);
+      background: linear-gradient(90deg, #4ade80, #22d3ee, #a855f7);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .brand p { font-size: 0.8rem; color: var(--muted); }
+    .brand p { font-size: 0.82rem; color: var(--muted); }
 
     .stats-bar { display: flex; gap: 18px; text-align: right; }
     .stat-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
-    .stat-val { font-size: 1.15rem; font-weight: 700; }
+    .stat-val { font-size: 1.15rem; font-weight: 800; }
+
+    /* Main Menu */
+    .menu-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .menu-card h2 { font-size: 2rem; }
+    .menu-desc { max-width: 540px; color: var(--muted); line-height: 1.5; font-size: 0.95rem; }
+
+    .tier-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 620px;
+    }
+    .legend-pill {
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #090d14;
+      text-transform: uppercase;
+    }
 
     .game-layout {
       display: grid;
-      grid-template-columns: 1fr 180px;
+      grid-template-columns: 1fr 220px;
       gap: 16px;
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .game-layout { grid-template-columns: 1fr; }
     }
 
@@ -92,7 +125,7 @@
     .timer-bar-bg {
       width: 100%;
       height: 8px;
-      background: #0b0d10;
+      background: #090c10;
       border-radius: 99px;
       overflow: hidden;
     }
@@ -104,18 +137,18 @@
     }
 
     .prompt-box {
-      background: #11141a;
+      background: #0f131a;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 24px 18px;
       text-align: center;
     }
-    .prompt-box h2 { font-size: 1.35rem; line-height: 1.4; }
+    .prompt-box h2 { font-size: 1.32rem; line-height: 1.4; }
 
     .input-row { display: flex; gap: 10px; }
     input[type="text"] {
       flex: 1;
-      background: #0b0d10;
+      background: #090c10;
       border: 2px solid var(--border);
       border-radius: 8px;
       padding: 12px 14px;
@@ -127,17 +160,19 @@
 
     button {
       background: var(--accent);
-      color: #081018;
+      color: #06130a;
       border: none;
       border-radius: 8px;
-      padding: 12px 18px;
-      font-weight: 700;
+      padding: 12px 20px;
+      font-weight: 800;
+      font-size: 0.95rem;
       cursor: pointer;
       transition: transform 0.08s, opacity 0.15s;
     }
+    button.big-btn { padding: 14px 36px; font-size: 1.1rem; }
     button:hover { opacity: 0.9; }
     button:active { transform: scale(0.98); }
-    button.secondary { background: #262d3a; color: var(--text); }
+    button.secondary { background: #263040; color: var(--text); }
 
     .feedback {
       min-height: 24px;
@@ -155,22 +190,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: #11141a;
+      background: #0f131a;
       padding: 10px 12px;
       border-radius: 8px;
-      border-left: 4px solid var(--muted);
+      border-left: 5px solid var(--muted);
       font-size: 0.88rem;
     }
     .badge {
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 99px;
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       color: #090d14;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
-    /* Shaft Visualization */
+    /* Minecraft World Shaft Visualization (Y=64 to Y=-64) */
     .shaft-panel {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -183,51 +219,99 @@
     .shaft-title { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); text-align: center; font-weight: 700; }
     .shaft {
       position: relative;
-      height: 340px;
+      height: 420px;
       border-radius: 8px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      border: 1px solid var(--border);
+      border: 2px solid var(--border);
     }
+
+    /* Top Grass Edge */
+    .meadow-cap {
+      height: 10px;
+      background: #22c55e;
+      border-bottom: 2px solid #15803d;
+    }
+
     .layer {
-      flex: 1;
+      position: relative;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 1px;
-      color: rgba(255,255,255,0.75);
-      border-bottom: 1px dashed rgba(255,255,255,0.1);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.9);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.85);
+      border-bottom: 1px dashed rgba(255,255,255,0.12);
     }
-    .l-topsoil { background: #3f2e21; }
-    .l-stone { background: #374151; }
-    .l-iron { background: #1e3a5f; }
-    .l-crystal { background: #3b1d5e; }
-    .l-magma { background: #5c1d24; }
-    .l-bedrock { background: #090a0d; color: #f43f5e; }
+
+    .sub-tag {
+      position: absolute;
+      font-size: 0.6rem;
+      background: rgba(0,0,0,0.55);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #e2e8f0;
+      letter-spacing: 0.5px;
+    }
+
+    /* Exact Layer Proportions */
+    .l-dirt {
+      flex: 1.3;
+      background: linear-gradient(180deg, #6b4423 0%, #52341b 100%);
+    }
+    .l-stone {
+      flex: 1.5;
+      background: linear-gradient(180deg, #64748b 0%, #475569 100%);
+    }
+    .l-iron {
+      flex: 1.1;
+      background: repeating-linear-gradient(45deg, #475569, #475569 10px, #64748b 10px, #64748b 20px);
+      color: #f8fafc;
+    }
+    .l-gold {
+      flex: 1.1;
+      background: linear-gradient(180deg, #475569 0%, #5c5329 100%);
+      color: #fde047;
+    }
+    .l-deepslate {
+      flex: 1.8;
+      background: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+      color: #cbd5e1;
+    }
+    .l-bedrock {
+      flex: 0.8;
+      background: repeating-linear-gradient(90deg, #09090b, #09090b 6px, #27272a 6px, #27272a 12px);
+      color: #f43f5e;
+      border-bottom: none;
+    }
 
     .drill-marker {
       position: absolute;
       left: 0;
       right: 0;
       top: 0%;
-      height: 4px;
-      background: #fbbf24;
-      box-shadow: 0 0 10px #fbbf24;
+      height: 3px;
+      background: #4ade80;
+      box-shadow: 0 0 10px #4ade80;
       transition: top 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
     }
     .drill-label {
       position: absolute;
       right: 6px;
-      top: -18px;
-      background: #fbbf24;
-      color: #000;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 1px 5px;
+      top: -19px;
+      background: #4ade80;
+      color: #05140a;
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 1px 6px;
       border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.6);
     }
 
     .hidden { display: none !important; }
@@ -238,10 +322,18 @@
       text-align: center;
     }
     .summary-box {
-      background: #11141a;
+      background: #0f131a;
       padding: 12px;
       border-radius: 8px;
       border: 1px solid var(--border);
+    }
+    .bedrock-banner {
+      background: linear-gradient(90deg, #7e22ce, #db2777);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: 800;
+      letter-spacing: 0.5px;
     }
   </style>
 </head>
@@ -250,25 +342,47 @@
     <header>
       <div class="brand">
         <h1>ORELLION</h1>
-        <p>Dig deeper with rarer answers • 7 Prompts per Run</p>
+        <p>Minecraft Edition • Dig from Y=64 to Bedrock (Y=-64)</p>
       </div>
       <div class="stats-bar">
         <div>
-          <div class="stat-label">Depth</div>
-          <div class="stat-val" id="depthDisplay">0m</div>
+          <div class="stat-label">Current Y</div>
+          <div class="stat-val" id="yDisplay">Y = 64</div>
         </div>
         <div>
-          <div class="stat-label">Best</div>
-          <div class="stat-val" id="bestDisplay">0m</div>
+          <div class="stat-label">Best Y</div>
+          <div class="stat-val" id="bestYDisplay">Y = 64</div>
         </div>
       </div>
     </header>
 
-    <div class="game-layout">
-      <!-- Main Play Area -->
+    <!-- MAIN MENU -->
+    <div class="menu-card" id="menuCard">
+      <h2>⛏️ Ready to Mine?</h2>
+      <p class="menu-desc">
+        Answer <strong>7 Minecraft trivia prompts</strong>. Common answers barely scratch the surface, while obscure answers dig straight through Stone, Iron, Gold, and Deepslate. Get all <strong>7 Netherite answers (700 pts)</strong> to hit the bottom of the world at <strong>Y = -64</strong>!
+      </p>
+
+      <div class="tier-legend">
+        <span class="legend-pill" style="background:var(--t-dirt)">Dirt (10)</span>
+        <span class="legend-pill" style="background:var(--t-stone)">Stone: Too Smart (15)</span>
+        <span class="legend-pill" style="background:var(--t-coal); color:#fff;">Coal (20)</span>
+        <span class="legend-pill" style="background:var(--t-iron)">Iron (45)</span>
+        <span class="legend-pill" style="background:var(--t-gold)">Gold (60)</span>
+        <span class="legend-pill" style="background:var(--t-diamond)">Diamond (80)</span>
+        <span class="legend-pill" style="background:var(--t-netherite); color:#fff;">Netherite (100)</span>
+      </div>
+
+      <button id="startBtn" class="big-btn">START EXCAVATION</button>
+    </div>
+
+    <!-- GAMEPLAY AREA -->
+    <div class="game-layout hidden" id="gameLayout">
+      <!-- Active Prompt Card -->
       <div class="card" id="playCard">
         <div class="prompt-meta">
           <span id="roundCounter">Prompt 1 / 7</span>
+          <span id="scoreCounter">Score: 0 / 700</span>
           <span id="timerText">20.0s</span>
         </div>
         <div class="timer-bar-bg">
@@ -280,25 +394,28 @@
         </div>
 
         <form class="input-row" id="answerForm" autocomplete="off">
-          <input type="text" id="answerInput" placeholder="Type a valid answer (rarer = deeper)..." autofocus />
-          <button type="submit">DIG</button>
+          <input type="text" id="answerInput" placeholder="Type a valid Minecraft answer..." />
+          <button type="submit">MINE</button>
         </form>
 
         <div class="feedback" id="feedbackText"></div>
         <div class="history-list" id="historyList"></div>
       </div>
 
-      <!-- End of Run Summary -->
+      <!-- End of Run Summary Card -->
       <div class="card hidden" id="summaryCard">
+        <div id="bedrockWinBanner" class="bedrock-banner hidden">
+          🏆 ALL 7 NETHERITE! YOU HIT THE BOTTOM OF THE WORLD (Y = -64)!
+        </div>
         <h2 style="text-align:center;">Excavation Complete!</h2>
         <div class="summary-grid">
           <div class="summary-box">
             <div class="stat-label">Final Depth</div>
-            <div class="stat-val" id="finalDepth">0m</div>
+            <div class="stat-val" id="finalY">Y = 64</div>
           </div>
           <div class="summary-box">
-            <div class="stat-label">Rank</div>
-            <div class="stat-val" id="finalRank">Pebble</div>
+            <div class="stat-label">Total Points</div>
+            <div class="stat-val" id="finalPoints">0 / 700</div>
           </div>
           <div class="summary-box">
             <div class="stat-label">Rarest Find</div>
@@ -306,24 +423,55 @@
           </div>
         </div>
         <div class="history-list" id="summaryHistory"></div>
-        <div style="display:flex; gap:10px; justify-content:center;">
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
           <button id="shareBtn" class="secondary">Copy Result</button>
-          <button id="playAgainBtn">Dig Again (Unlimited)</button>
+          <button id="playAgainBtn">Mine Again</button>
+          <button id="menuBtn" class="secondary">Main Menu</button>
         </div>
       </div>
 
-      <!-- Depth Shaft -->
+      <!-- World Shaft Visualization -->
       <div class="shaft-panel">
-        <div class="shaft-title">Mine Shaft</div>
+        <div class="shaft-title">World Depth (Y=64 to -64)</div>
         <div class="shaft">
-          <div class="layer l-topsoil">TOPSOIL (0m)</div>
-          <div class="layer l-stone">COBBLESTONE</div>
-          <div class="layer l-iron">IRON VEIN</div>
-          <div class="layer l-crystal">AMETHYST SEAM</div>
-          <div class="layer l-magma">MAGMA CORE</div>
-          <div class="layer l-bedrock">BEDROCK (700m)</div>
+          <div class="meadow-cap"></div>
+
+          <!-- Dirt + Meadows + Dusty Layer -->
+          <div class="layer l-dirt">
+            <span class="sub-tag" style="top:4px;">Meadows (Y=64)</span>
+            <span>DIRT</span>
+            <span class="sub-tag" style="bottom:4px;">Dusty Layer</span>
+          </div>
+
+          <!-- Stone + Stone Layer at middle-top -->
+          <div class="layer l-stone">
+            <span class="sub-tag" style="top:10px;">Stone Layer</span>
+            <span>STONE</span>
+          </div>
+
+          <!-- Iron Vein Layer -->
+          <div class="layer l-iron">
+            <span>IRON VEIN LAYER</span>
+          </div>
+
+          <!-- Gold Ore Layer -->
+          <div class="layer l-gold">
+            <span>GOLD ORE LAYER</span>
+          </div>
+
+          <!-- Deepslate + Diamonds Layer at middle-bottom -->
+          <div class="layer l-deepslate">
+            <span>DEEPSLATE LAYER</span>
+            <span class="sub-tag" style="bottom:10px; color:#22d3ee;">Diamonds Layer</span>
+          </div>
+
+          <!-- Bedrock Layer -->
+          <div class="layer l-bedrock">
+            <span>BEDROCK LAYER (Y=-64)</span>
+          </div>
+
           <div class="drill-marker" id="drillMarker">
-            <span class="drill-label" id="drillLabel">0m</span>
+            <span class="drill-label" id="drillLabel">Y=64</span>
           </div>
         </div>
       </div>
@@ -331,101 +479,132 @@
   </div>
 
   <script>
-    // Rarity tiers: 1 = Common (15m), 2 = Uncommon (35m), 3 = Rare (60m), 4 = Mythic (85m), 5 = One in an Orellion (100m)
+    // Exact 7 Ranks requested
     const TIERS = {
-      1: { name: "Topsoil", depth: 15, color: "var(--common)" },
-      2: { name: "Copper", depth: 35, color: "var(--uncommon)" },
-      3: { name: "Cobalt", depth: 60, color: "var(--rare)" },
-      4: { name: "Mythril", depth: 85, color: "var(--epic)" },
-      5: { name: "One in an Orellion", depth: 100, color: "var(--orellion)" }
+      1: { name: "Dirt", pts: 10, color: "var(--t-dirt)", textColor: "#fff" },
+      2: { name: "Stone (Too Smart)", pts: 15, color: "var(--t-stone)", textColor: "#090d14" },
+      3: { name: "Coal", pts: 20, color: "var(--t-coal)", textColor: "#fff" },
+      4: { name: "Iron", pts: 45, color: "var(--t-iron)", textColor: "#090d14" },
+      5: { name: "Gold", pts: 60, color: "var(--t-gold)", textColor: "#090d14" },
+      6: { name: "Diamond", pts: 80, color: "var(--t-diamond)", textColor: "#090d14" },
+      7: { name: "Netherite", pts: 100, color: "var(--t-netherite)", textColor: "#fff" }
     };
 
-    // Prompt Bank (Add as many prompts and answers as you want!)
+    // Closed, 100% exhaustive Minecraft prompts (every single valid answer in the game is mapped!)
     const PROMPT_BANK = [
       {
-        q: "Name a real chemical element on the Periodic Table",
+        q: "Name an official Dimension in Minecraft",
         answers: {
-          "oxygen": 1, "gold": 1, "iron": 1, "carbon": 1, "hydrogen": 1, "helium": 1, "silver": 1,
-          "copper": 2, "neon": 2, "titanium": 2, "uranium": 2, "mercury": 2, "zinc": 2, "nickel": 2,
-          "cobalt": 3, "bismuth": 3, "tungsten": 3, "xenon": 3, "gallium": 3, "radon": 3, "arsenic": 3,
-          "osmium": 4, "iridium": 4, "ytterbium": 4, "promethium": 4, "astatine": 4, "tellurium": 4,
-          "oganesson": 5, "praseodymium": 5, "moscovium": 5, "tennessine": 5, "francium": 5
+          "overworld": 1,
+          "the overworld": 1,
+          "nether": 3,
+          "the nether": 3,
+          "end": 5,
+          "the end": 5
         }
       },
       {
-        q: "Name a country in Europe",
+        q: "Name a Boss Mob in Minecraft (with a boss health bar)",
         answers: {
-          "france": 1, "spain": 1, "italy": 1, "germany": 1, "united kingdom": 1, "uk": 1, "portugal": 1,
-          "greece": 2, "sweden": 2, "norway": 2, "poland": 2, "ireland": 2, "netherlands": 2, "switzerland": 2,
-          "croatia": 3, "iceland": 3, "finland": 3, "hungary": 3, "czechia": 3, "romania": 3, "belgium": 3,
-          "estonia": 4, "latvia": 4, "lithuania": 4, "slovenia": 4, "slovakia": 4, "albania": 4, "malta": 4,
-          "liechtenstein": 5, "san marino": 5, "andorra": 5, "moldova": 5, "montenegro": 5
+          "ender dragon": 2,
+          "the ender dragon": 2,
+          "dragon": 2,
+          "wither": 6,
+          "the wither": 6
         }
       },
       {
-        q: "Name a planet or dwarf planet in our Solar System",
+        q: "Name an Overworld Ore Material in Minecraft",
         answers: {
-          "earth": 1, "mars": 1, "jupiter": 1, "saturn": 1, "venus": 1,
-          "mercury": 2, "uranus": 2, "neptune": 2,
-          "pluto": 3,
-          "ceres": 4, "eris": 4,
-          "makemake": 5, "haumea": 5, "sedna": 5
+          "coal": 1,
+          "iron": 2,
+          "diamond": 3,
+          "gold": 4,
+          "copper": 5,
+          "redstone": 5,
+          "lapis": 6,
+          "lapis lazuli": 6,
+          "emerald": 7
         }
       },
       {
-        q: "Name a gemstone or precious mineral",
+        q: "Name a Biome in The Nether",
         answers: {
-          "diamond": 1, "ruby": 1, "emerald": 1, "sapphire": 1,
-          "amethyst": 2, "opal": 2, "topaz": 2, "pearl": 2, "jade": 2, "quartz": 2,
-          "onyx": 3, "garnet": 3, "turquoise": 3, "peridot": 3, "aquamarine": 3, "obsidian": 3,
-          "lapis lazuli": 4, "malachite": 4, "moonstone": 4, "citrine": 4, "tourmaline": 4,
-          "alexandrite": 5, "tanzanite": 5, "painite": 5, "benitoite": 5, "kyanite": 5
+          "nether wastes": 2,
+          "crimson forest": 3,
+          "warped forest": 4,
+          "soul sand valley": 6,
+          "basalt deltas": 7
         }
       },
       {
-        q: "Name a programming language",
+        q: "Name a Biome in The End",
         answers: {
-          "python": 1, "javascript": 1, "java": 1, "html": 1, "c++": 1, "c#": 1,
-          "c": 2, "php": 2, "ruby": 2, "swift": 2, "typescript": 2, "sql": 2, "go": 2,
-          "rust": 3, "kotlin": 3, "r": 3, "lua": 3, "perl": 3, "dart": 3, "scala": 3,
-          "haskell": 4, "elixir": 4, "clojure": 4, "fortran": 4, "cobol": 4, "assembly": 4,
-          "zig": 5, "brainfuck": 5, "erlang": 5, "ocaml": 5, "ada": 5
+          "the end": 2,
+          "end": 2,
+          "end highlands": 4,
+          "end midlands": 5,
+          "end barrens": 6,
+          "small end islands": 7
         }
       },
       {
-        q: "Name a big cat or wild feline species",
+        q: "Name a Wood Type in Minecraft (Vanilla)",
         answers: {
-          "lion": 1, "tiger": 1, "cheetah": 1, "leopard": 1, "jaguar": 1,
-          "cougar": 2, "puma": 2, "mountain lion": 2, "panther": 2, "lynx": 2, "bobcat": 2,
-          "snow leopard": 3, "ocelot": 3, "caracal": 3, "serval": 3,
-          "clouded leopard": 4, "margay": 4, "jaguarundi": 4, "sand cat": 4,
-          "pallas cat": 5, "manul": 5, "oncilla": 5, "kodkod": 5, "fishing cat": 5
+          "oak": 1,
+          "spruce": 2,
+          "birch": 2,
+          "dark oak": 3,
+          "jungle": 3,
+          "acacia": 4,
+          "cherry": 4,
+          "mangrove": 5,
+          "crimson": 6,
+          "warped": 6,
+          "bamboo": 7,
+          "pale oak": 7
         }
       },
       {
-        q: "Name a musical instrument",
+        q: "Name a Tier of Armor or Tools in Minecraft",
         answers: {
-          "guitar": 1, "piano": 1, "drums": 1, "violin": 1, "flute": 1, "trumpet": 1,
-          "saxophone": 2, "cello": 2, "clarinet": 2, "trombone": 2, "ukulele": 2, "harp": 2,
-          "banjo": 3, "accordion": 3, "tuba": 3, "oboe": 3, "mandolin": 3, "xylophone": 3,
-          "harpsichord": 4, "bassoon": 4, "sitar": 4, "bagpipes": 4, "marimba": 4,
-          "theremin": 5, "hurdy gurdy": 5, "kalimba": 5, "dulcimer": 5, "didgeridoo": 5
+          "diamond": 1,
+          "iron": 2,
+          "netherite": 3,
+          "wood": 4,
+          "wooden": 4,
+          "stone": 4,
+          "gold": 5,
+          "golden": 5,
+          "leather": 6,
+          "chain": 7,
+          "chainmail": 7,
+          "turtle": 7,
+          "turtle shell": 7
         }
       }
     ];
 
+    const MAX_SCORE = 700; // 7 * 100 (Netherite)
+    const START_Y = 64;
+    const END_Y = -64;
+    const TOTAL_Y_SPAN = START_Y - END_Y; // 128 blocks
     const TIME_LIMIT = 20;
+
     let prompts = [];
     let currentIdx = 0;
-    let totalDepth = 0;
-    let bestDepth = Number(localStorage.getItem("orellion_best") || 0);
+    let totalScore = 0;
+    let bestScore = Number(localStorage.getItem("orellion_mc_best") || 0);
     let timeLeft = TIME_LIMIT;
     let timerInterval = null;
     let runHistory = [];
 
-    const depthDisplay = document.getElementById("depthDisplay");
-    const bestDisplay = document.getElementById("bestDisplay");
+    const menuCard = document.getElementById("menuCard");
+    const gameLayout = document.getElementById("gameLayout");
+    const yDisplay = document.getElementById("yDisplay");
+    const bestYDisplay = document.getElementById("bestYDisplay");
     const roundCounter = document.getElementById("roundCounter");
+    const scoreCounter = document.getElementById("scoreCounter");
     const timerText = document.getElementById("timerText");
     const timerBar = document.getElementById("timerBar");
     const promptQuestion = document.getElementById("promptQuestion");
@@ -436,22 +615,37 @@
     const drillMarker = document.getElementById("drillMarker");
     const drillLabel = document.getElementById("drillLabel");
 
-    bestDisplay.textContent = `${bestDepth}m`;
+    function scoreToY(score) {
+      const blocksDug = Math.round((score / MAX_SCORE) * TOTAL_Y_SPAN);
+      return START_Y - blocksDug;
+    }
+
+    bestYDisplay.textContent = `Y = ${scoreToY(bestScore)}`;
 
     function shuffle(arr) {
       return [...arr].sort(() => Math.random() - 0.5);
     }
 
     function startGame() {
-      prompts = shuffle(PROMPT_BANK).slice(0, 7);
-      currentIdx = 0;
-      totalDepth = 0;
-      runHistory = [];
-      historyList.innerHTML = "";
+      menuCard.classList.add("hidden");
+      gameLayout.classList.remove("hidden");
       document.getElementById("playCard").classList.remove("hidden");
       document.getElementById("summaryCard").classList.add("hidden");
+
+      prompts = shuffle(PROMPT_BANK).slice(0, 7);
+      currentIdx = 0;
+      totalScore = 0;
+      runHistory = [];
+      historyList.innerHTML = "";
       updateDepthUI();
       loadPrompt();
+    }
+
+    function showMenu() {
+      clearInterval(timerInterval);
+      gameLayout.classList.add("hidden");
+      menuCard.classList.remove("hidden");
+      yDisplay.textContent = `Y = ${START_Y}`;
     }
 
     function loadPrompt() {
@@ -461,6 +655,7 @@
       }
       const current = prompts[currentIdx];
       roundCounter.textContent = `Prompt ${currentIdx + 1} / ${prompts.length}`;
+      scoreCounter.textContent = `Score: ${totalScore} / ${MAX_SCORE}`;
       promptQuestion.textContent = current.q;
       answerInput.value = "";
       feedbackText.textContent = "";
@@ -473,7 +668,7 @@
         if (timeLeft <= 0) {
           timeLeft = 0;
           clearInterval(timerInterval);
-          recordResult("(Time Out)", 0, "Missed", "#ef4444");
+          recordResult("(Time Out)", 0, "Missed", "#ef4444", "#fff", 0);
         }
         timerText.textContent = `${timeLeft.toFixed(1)}s`;
         const pct = (timeLeft / TIME_LIMIT) * 100;
@@ -494,25 +689,26 @@
         clearInterval(timerInterval);
         const tierNum = validAnswers[normalized];
         const tier = TIERS[tierNum];
-        recordResult(raw, tier.depth, tier.name, tier.color, tierNum);
+        recordResult(raw, tier.pts, tier.name, tier.color, tier.textColor, tierNum);
       } else {
         feedbackText.style.color = "#f87171";
-        feedbackText.textContent = `"${raw}" isn't in the ore vein — try another!`;
+        feedbackText.textContent = `"${raw}" is not a valid Minecraft answer for this prompt — try again!`;
         answerInput.select();
       }
     });
 
-    function recordResult(answer, dug, tierName, color, tierNum = 0) {
-      totalDepth += dug;
-      runHistory.push({ prompt: prompts[currentIdx].q, answer, dug, tierName, color, tierNum });
+    function recordResult(answer, pts, tierName, color, textColor, tierNum) {
+      totalScore += pts;
+      runHistory.push({ prompt: prompts[currentIdx].q, answer, pts, tierName, color, textColor, tierNum });
+      scoreCounter.textContent = `Score: ${totalScore} / ${MAX_SCORE}`;
       updateDepthUI();
 
       const item = document.createElement("div");
       item.className = "history-item";
       item.style.borderLeftColor = color;
       item.innerHTML = `
-        <span><strong>${answer}</strong> (+${dug}m)</span>
-        <span class="badge" style="background:${color}">${tierName}</span>
+        <span><strong>${answer}</strong> (+${pts} pts)</span>
+        <span class="badge" style="background:${color}; color:${textColor}">${tierName}</span>
       `;
       historyList.prepend(item);
 
@@ -521,32 +717,34 @@
     }
 
     function updateDepthUI() {
-      depthDisplay.textContent = `${totalDepth}m`;
-      drillLabel.textContent = `${totalDepth}m`;
-      const pct = Math.min((totalDepth / 700) * 100, 98);
+      const currentY = scoreToY(totalScore);
+      yDisplay.textContent = `Y = ${currentY}`;
+      drillLabel.textContent = `Y=${currentY}`;
+
+      const pct = Math.min((totalScore / MAX_SCORE) * 100, 99);
       drillMarker.style.top = `${pct}%`;
 
-      if (totalDepth > bestDepth) {
-        bestDepth = totalDepth;
-        localStorage.setItem("orellion_best", bestDepth);
-        bestDisplay.textContent = `${bestDepth}m`;
+      if (totalScore > bestScore) {
+        bestScore = totalScore;
+        localStorage.setItem("orellion_mc_best", bestScore);
+        bestYDisplay.textContent = `Y = ${scoreToY(bestScore)}`;
       }
-    }
-
-    function getRank(depth) {
-      if (depth >= 600) return "Bedrock Legend";
-      if (depth >= 450) return "Diamond Driller";
-      if (depth >= 300) return "Deep Miner";
-      if (depth >= 150) return "Prospector";
-      return "Surface Digger";
     }
 
     function endGame() {
       document.getElementById("playCard").classList.add("hidden");
       document.getElementById("summaryCard").classList.remove("hidden");
 
-      document.getElementById("finalDepth").textContent = `${totalDepth}m`;
-      document.getElementById("finalRank").textContent = getRank(totalDepth);
+      const finalY = scoreToY(totalScore);
+      document.getElementById("finalY").textContent = `Y = ${finalY}`;
+      document.getElementById("finalPoints").textContent = `${totalScore} / ${MAX_SCORE}`;
+
+      const winBanner = document.getElementById("bedrockWinBanner");
+      if (totalScore >= MAX_SCORE) {
+        winBanner.classList.remove("hidden");
+      } else {
+        winBanner.classList.add("hidden");
+      }
 
       const bestFind = runHistory.reduce((best, cur) => (cur.tierNum > best.tierNum ? cur : best), { tierNum: 0, answer: "None" });
       document.getElementById("rarestFind").textContent = bestFind.answer;
@@ -560,24 +758,26 @@
         div.innerHTML = `
           <div>
             <div style="font-size:0.75rem;color:var(--muted)">${entry.prompt}</div>
-            <strong>${entry.answer}</strong> (+${entry.dug}m)
+            <strong>${entry.answer}</strong> (+${entry.pts} pts)
           </div>
-          <span class="badge" style="background:${entry.color}">${entry.tierName}</span>
+          <span class="badge" style="background:${entry.color}; color:${entry.textColor}">${entry.tierName}</span>
         `;
         summaryHistory.appendChild(div);
       });
     }
 
+    document.getElementById("startBtn").addEventListener("click", startGame);
     document.getElementById("playAgainBtn").addEventListener("click", startGame);
+    document.getElementById("menuBtn").addEventListener("click", showMenu);
+
     document.getElementById("shareBtn").addEventListener("click", () => {
-      const blocks = runHistory.map(r => r.tierNum >= 5 ? "🟥" : r.tierNum === 4 ? "🟪" : r.tierNum === 3 ? "🟦" : r.tierNum === 2 ? "🟩" : r.tierNum === 1 ? "⬜" : "⬛").join("");
-      const text = `ORELLION ⛏️ ${totalDepth}m (${getRank(totalDepth)})\n${blocks}`;
+      const icons = { 7: "🟪", 6: "💎", 5: "🟨", 4: "⬜", 3: "⬛", 2: "🪨", 1: "🟫", 0: "❌" };
+      const blocks = runHistory.map(r => icons[r.tierNum]).join("");
+      const text = `ORELLION (Minecraft) ⛏️ Y = ${scoreToY(totalScore)} (${totalScore}/700 pts)\n${blocks}`;
       navigator.clipboard.writeText(text);
       document.getElementById("shareBtn").textContent = "Copied!";
       setTimeout(() => (document.getElementById("shareBtn").textContent = "Copy Result"), 1500);
     });
-
-    startGame();
   </script>
 </body>
 </html>
